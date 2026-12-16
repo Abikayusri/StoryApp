@@ -11,4 +11,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Dicoding Story';
+
+  @override
+  String get loginTitle => 'Log in';
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get loginButton => 'Log in';
+
+  @override
+  String get registerButton => 'Register';
+
+  @override
+  String get noAccount => 'Don\'t have an account? Register';
+
+  @override
+  String get haveAccount => 'Already have an account? Log in';
+
+  @override
+  String get fieldRequired => 'This field is required';
+
+  @override
+  String get invalidEmail => 'Enter a valid email';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get registerSuccess => 'Account created, please log in';
+
+  @override
+  String get storiesTitle => 'Stories';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get logoutConfirm => 'Log out of your account?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get emptyStories => 'No stories yet';
+
+  @override
+  String get addStory => 'Add story';
+
+  @override
+  String get addStoryTitle => 'New story';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get noPhoto => 'No photo selected';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get uploadButton => 'Upload';
+
+  @override
+  String get pickPhotoFirst => 'Choose a photo first';
+
+  @override
+  String get uploadSuccess => 'Story uploaded';
+
+  @override
+  String get storyDetailTitle => 'Story detail';
+
+  @override
+  String storyPhotoBy(String name) {
+    return 'Photo by $name';
+  }
 }

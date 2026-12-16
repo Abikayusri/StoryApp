@@ -1,3 +1,42 @@
 {
-  "appTitle": "Dicoding Story"
+  "appTitle": "Dicoding Story",
+  "loginTitle": "Log in",
+  "registerTitle": "Create account",
+  "nameLabel": "Name",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "loginButton": "Log in",
+  "registerButton": "Register",
+  "noAccount": "Don't have an account? Register",
+  "haveAccount": "Already have an account? Log in",
+  "fieldRequired": "This field is required",
+  "invalidEmail": "Enter a valid email",
+  "passwordTooShort": "Password must be at least 8 characters",
+  "registerSuccess": "Account created, please log in",
+  "storiesTitle": "Stories",
+  "logout": "Log out",
+  "logoutConfirm": "Log out of your account?",
+  "cancel": "Cancel",
+  "retry": "Try again",
+  "emptyStories": "No stories yet",
+  "addStory": "Add story",
+  "addStoryTitle": "New story",
+  "gallery": "Gallery",
+  "camera": "Camera",
+  "noPhoto": "No photo selected",
+  "descriptionLabel": "Description",
+  "uploadButton": "Upload",
+  "pickPhotoFirst": "Choose a photo first",
+  "uploadSuccess": "Story uploaded",
+  "storyDetailTitle": "Story detail",
+  "storyPhotoBy": "Photo by {name}",
+  "@storyPhotoBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
