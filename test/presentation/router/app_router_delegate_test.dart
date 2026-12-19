@@ -1,0 +1,215 @@
+import 'dart:io';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mockito/mockito.dart';
+import 'package:provider/provider.dart';
+import 'package:story_app/di/injection.dart';
+import 'package:story_app/domain/entities/session.dart';
+import 'package:story_app/l10n/app_localizations.dart';
+import 'package:story_app/presentation/page/add_story_page.dart';
+import 'package:story_app/presentation/page/login_page.dart';
+import 'package:story_app/presentation/page/register_page.dart';
+import 'package:story_app/presentation/page/splash_page.dart';
+import 'package:story_app/presentation/page/story_detail_page.dart';
+import 'package:story_app/presentation/page/story_list_page.dart';
+import 'package:story_app/presentation/provider/add_story_provider.dart';
+import 'package:story_app/presentation/provider/auth_provider.dart';
+import 'package:story_app/presentation/provider/story_detail_provider.dart';
+import 'package:story_app/presentation/provider/story_list_provider.dart';
+import 'package:story_app/presentation/router/app_router_delegate.dart';
+
+import '../../dummy_data/dummy_objects.dart';
+import '../../helpers/test_app.dart';
+import '../../helpers/test_helper.mocks.dart';
+
+// pumpAndSettle never returns here: the network photo placeholder spins forever in tests.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+void main() {
+  late MockGetSessionUsecase getSessionUsecase;
+  late MockLoginUsecase loginUsecase;
+  late MockLogoutUsecase logoutUsecase;
+  late MockGetStoriesUsecase getStoriesUsecase;
+  late MockGetStoryDetailByIdUsecase getStoryDetailUsecase;
+  late MockAddStoryUsecase addStoryUsecase;
+  late AuthProvider authProvider;
+  late AppRouterDelegate delegate;
+
+  setUp(() {
+    getSessionUsecase = MockGetSessionUsecase();
+    loginUsecase = MockLoginUsecase();
+    logoutUsecase = MockLogoutUsecase();
+    getStoriesUsecase = MockGetStoriesUsecase();
+    getStoryDetailUsecase = MockGetStoryDetailByIdUsecase();
+    addStoryUsecase = MockAddStoryUsecase();
+
+    when(getStoriesUsecase.execute()).thenAnswer((_) async => Right(testStoryList));
+    when(
+      getStoryDetailUsecase.execute(testStory.id),
+    ).thenAnswer((_) async => Right(testStory));
+    when(logoutUsecase.execute()).thenAnswer((_) async {});
+
+    locator.registerFactory(
+      () => StoryDetailProvider(getStoryDetailByIdUsecase: getStoryDetailUsecase),
+    );
+    locator.registerFactory(() => AddStoryProvider(addStoryUsecase: addStoryUsecase));
+
+    authProvider = AuthProvider(
+      loginUsecase: loginUsecase,
+      registerUsecase: MockRegisterUsecase(),
+      getSessionUsecase: getSessionUsecase,
+      logoutUsecase: logoutUsecase,
+    );
+    delegate = AppRouterDelegate(
+      authProvider: authProvider,
+      storyListProvider: StoryListProvider(getStoriesUsecase: getStoriesUsecase),
+    );
+  });
+
+  tearDown(() async {
+    delegate.dispose();
+    await locator.reset();
+  });
+
+  Future<void> pumpApp(WidgetTester tester, {Session? session}) async {
+    usePhoneViewport(tester);
+    when(getSessionUsecase.execute()).thenAnswer((_) async => session);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: authProvider),
+          ChangeNotifierProvider.value(value: delegate.storyListProvider),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('id'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerDelegate: delegate,
+        ),
+      ),
+    );
+    expect(find.byType(SplashPage), findsOneWidget);
+    await authProvider.checkSession();
+    await settle(tester);
+  }
+
+  Future<bool> pressBack(WidgetTester tester) async {
+    final handled = await delegate.popRoute();
+    await settle(tester);
+    return handled;
+  }
+
+  testWidgets('should show login when there is no saved session', (tester) async {
+    await pumpApp(tester);
+
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('should open register and go back to login', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Belum punya akun? Daftar'));
+    await settle(tester);
+    expect(find.byType(RegisterPage), findsOneWidget);
+
+    expect(await pressBack(tester), isTrue);
+    expect(find.byType(RegisterPage), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('should not return to login when back is pressed after login', (
+    tester,
+  ) async {
+    when(
+      loginUsecase.execute(email: 'user@mail.com', password: 'password123'),
+    ).thenAnswer((_) async => const Right(testSession));
+    await pumpApp(tester);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'user@mail.com');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+    await tester.tap(find.byType(FilledButton));
+    await settle(tester);
+
+    expect(find.byType(StoryListPage), findsOneWidget);
+    expect(await pressBack(tester), isFalse);
+    expect(find.byType(LoginPage), findsNothing);
+  });
+
+  testWidgets('should open the detail and go back to the list', (tester) async {
+    await pumpApp(tester, session: testSession);
+
+    await tester.tap(find.text('Dimas'));
+    await settle(tester);
+    expect(find.byType(StoryDetailPage), findsOneWidget);
+    expect(find.text('Lorem Ipsum'), findsOneWidget);
+
+    expect(await pressBack(tester), isTrue);
+    expect(find.byType(StoryDetailPage), findsNothing);
+    expect(find.byType(StoryListPage), findsOneWidget);
+  });
+
+  testWidgets('should leave the upload page and refresh the list after upload', (
+    tester,
+  ) async {
+    final photo = File('${Directory.systemTemp.path}/router_test.jpg')
+      ..writeAsBytesSync([1, 2, 3]);
+    addTearDown(() => photo.existsSync() ? photo.deleteSync() : null);
+    when(
+      addStoryUsecase.execute(
+        description: 'Halo',
+        photoBytes: anyNamed('photoBytes'),
+        fileName: anyNamed('fileName'),
+      ),
+    ).thenAnswer((_) async => const Right('Story created successfully'));
+    await pumpApp(tester, session: testSession);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await settle(tester);
+    expect(find.byType(AddStoryPage), findsOneWidget);
+
+    tester
+        .element(find.byType(AddStoryPage))
+        .read<AddStoryProvider>()
+        .setImage(XFile(photo.path));
+    await tester.enterText(find.byType(TextFormField), 'Halo');
+    await tester.runAsync(() async {
+      await tester.tap(find.byType(FilledButton));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await settle(tester);
+
+    expect(find.byType(AddStoryPage), findsNothing);
+    expect(find.byType(StoryListPage), findsOneWidget);
+    verify(getStoriesUsecase.execute()).called(2);
+    expect(await pressBack(tester), isFalse);
+  });
+
+  testWidgets('should not return to the list when back is pressed after logout', (
+    tester,
+  ) async {
+    await pumpApp(tester, session: testSession);
+
+    await tester.tap(find.text('Dimas'));
+    await settle(tester);
+    await pressBack(tester);
+
+    await tester.tap(find.byTooltip('Keluar'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+    await settle(tester);
+
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(await pressBack(tester), isFalse);
+    expect(find.byType(StoryListPage), findsNothing);
+  });
+}
