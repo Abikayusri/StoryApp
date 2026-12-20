@@ -1,16 +1,12 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class Session extends Equatable {
-  final String userId;
-  final String name;
-  final String token;
+part 'session.freezed.dart';
 
-  const Session({
-    required this.userId,
-    required this.name,
-    required this.token,
-  });
-
-  @override
-  List<Object?> get props => [userId, name, token];
+@freezed
+abstract class Session with _$Session {
+  const factory Session({
+    required String userId,
+    required String name,
+    required String token,
+  }) = _Session;
 }

@@ -1,23 +1,14 @@
-sealed class ResultState<T> {
-  const ResultState();
-}
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ResultInitial<T> extends ResultState<T> {
-  const ResultInitial();
-}
+part 'result_state.freezed.dart';
 
-class ResultLoading<T> extends ResultState<T> {
-  const ResultLoading();
-}
+@freezed
+sealed class ResultState<T> with _$ResultState<T> {
+  const factory ResultState.initial() = ResultInitial<T>;
 
-class ResultLoaded<T> extends ResultState<T> {
-  final T data;
+  const factory ResultState.loading() = ResultLoading<T>;
 
-  const ResultLoaded(this.data);
-}
+  const factory ResultState.loaded(T data) = ResultLoaded<T>;
 
-class ResultError<T> extends ResultState<T> {
-  final String message;
-
-  const ResultError(this.message);
+  const factory ResultState.error(String message) = ResultError<T>;
 }

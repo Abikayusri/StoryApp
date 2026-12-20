@@ -1,31 +1,21 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:story_app/domain/entities/session.dart';
 
-class SessionModel extends Equatable {
-  final String userId;
-  final String name;
-  final String token;
+part 'session_model.freezed.dart';
+part 'session_model.g.dart';
 
-  const SessionModel({
-    required this.userId,
-    required this.name,
-    required this.token,
-  });
+@freezed
+abstract class SessionModel with _$SessionModel {
+  const SessionModel._();
 
-  factory SessionModel.fromJson(Map<String, dynamic> json) => SessionModel(
-    userId: json['userId'],
-    name: json['name'],
-    token: json['token'],
-  );
+  const factory SessionModel({
+    required String userId,
+    required String name,
+    required String token,
+  }) = _SessionModel;
 
-  Map<String, dynamic> toJson() => {
-    'userId': userId,
-    'name': name,
-    'token': token,
-  };
+  factory SessionModel.fromJson(Map<String, dynamic> json) =>
+      _$SessionModelFromJson(json);
 
   Session toEntity() => Session(userId: userId, name: name, token: token);
-
-  @override
-  List<Object> get props => [userId, name, token];
 }
