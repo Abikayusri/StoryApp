@@ -6,6 +6,7 @@ import 'package:story_app/domain/entities/story.dart';
 import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/provider/story_detail_provider.dart';
 import 'package:story_app/presentation/widgets/error_view.dart';
+import 'package:story_app/presentation/widgets/story_map.dart';
 import 'package:story_app/presentation/widgets/story_photo.dart';
 
 class StoryDetailPage extends StatelessWidget {
@@ -63,6 +64,10 @@ class _StoryDetailContent extends StatelessWidget {
               Text(createdAt, style: textTheme.bodySmall),
               const SizedBox(height: 16),
               Text(story.description, style: textTheme.bodyLarge),
+              if ((story.lat, story.lon) case (final lat?, final lon?)) ...[
+                const SizedBox(height: 16),
+                StoryMap(lat: lat, lon: lon),
+              ],
             ],
           ),
         ),

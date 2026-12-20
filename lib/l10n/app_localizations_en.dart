@@ -112,6 +112,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyDetailTitle => 'Story detail';
 
   @override
+  String get tapMarkerForAddress => 'Tap the marker to see the address';
+
+  @override
+  String get loadingAddress => 'Loading address…';
+
+  @override
+  String get addressNotFound => 'Address not found';
+
+  @override
   String storyPhotoBy(String name) {
     return 'Photo by $name';
   }

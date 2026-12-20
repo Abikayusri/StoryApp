@@ -299,6 +299,24 @@ abstract class AppLocalizations {
   /// **'Story detail'**
   String get storyDetailTitle;
 
+  /// No description provided for @tapMarkerForAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the marker to see the address'**
+  String get tapMarkerForAddress;
+
+  /// No description provided for @loadingAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading address…'**
+  String get loadingAddress;
+
+  /// No description provided for @addressNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Address not found'**
+  String get addressNotFound;
+
   /// No description provided for @storyPhotoBy.
   ///
   /// In en, this message translates to:

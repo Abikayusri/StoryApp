@@ -5,35 +5,42 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i8;
-import 'dart:convert' as _i23;
-import 'dart:typed_data' as _i24;
+import 'dart:async' as _i9;
+import 'dart:convert' as _i28;
+import 'dart:typed_data' as _i29;
+import 'dart:ui' as _i27;
 
 import 'package:dartz/dartz.dart' as _i2;
-import 'package:http/http.dart' as _i7;
+import 'package:geocoding/geocoding.dart' as _i25;
+import 'package:geocoding_platform_interface/geocoding_platform_interface.dart'
+    as _i26;
+import 'package:http/http.dart' as _i8;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i13;
-import 'package:story_app/common/failure.dart' as _i9;
-import 'package:story_app/data/data_source/auth_local_data_source.dart' as _i14;
+import 'package:mockito/src/dummies.dart' as _i14;
+import 'package:story_app/common/failure.dart' as _i10;
+import 'package:story_app/data/data_source/auth_local_data_source.dart' as _i15;
 import 'package:story_app/data/data_source/auth_remote_data_source.dart'
-    as _i12;
+    as _i13;
 import 'package:story_app/data/data_source/story_remote_data_source.dart'
-    as _i15;
+    as _i16;
 import 'package:story_app/data/models/session_model.dart' as _i3;
 import 'package:story_app/data/models/story_model.dart' as _i4;
-import 'package:story_app/domain/entities/session.dart' as _i10;
-import 'package:story_app/domain/entities/story.dart' as _i11;
+import 'package:story_app/domain/entities/session.dart' as _i11;
+import 'package:story_app/domain/entities/story.dart' as _i12;
 import 'package:story_app/domain/repositories/auth_repository.dart' as _i5;
+import 'package:story_app/domain/repositories/location_repository.dart' as _i7;
 import 'package:story_app/domain/repositories/story_repository.dart' as _i6;
-import 'package:story_app/domain/usecase/auth/get_session_usecase.dart' as _i18;
-import 'package:story_app/domain/usecase/auth/login_usecase.dart' as _i16;
-import 'package:story_app/domain/usecase/auth/logout_usecase.dart' as _i19;
-import 'package:story_app/domain/usecase/auth/register_usecase.dart' as _i17;
-import 'package:story_app/domain/usecase/story/add_story_usecase.dart' as _i22;
+import 'package:story_app/domain/usecase/auth/get_session_usecase.dart' as _i19;
+import 'package:story_app/domain/usecase/auth/login_usecase.dart' as _i17;
+import 'package:story_app/domain/usecase/auth/logout_usecase.dart' as _i20;
+import 'package:story_app/domain/usecase/auth/register_usecase.dart' as _i18;
+import 'package:story_app/domain/usecase/location/get_address_usecase.dart'
+    as _i24;
+import 'package:story_app/domain/usecase/story/add_story_usecase.dart' as _i23;
 import 'package:story_app/domain/usecase/story/get_stories_usecase.dart'
-    as _i20;
-import 'package:story_app/domain/usecase/story/get_story_detail_by_id_usecase.dart'
     as _i21;
+import 'package:story_app/domain/usecase/story/get_story_detail_by_id_usecase.dart'
+    as _i22;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -78,14 +85,20 @@ class _FakeStoryRepository_4 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeResponse_5 extends _i1.SmartFake implements _i7.Response {
-  _FakeResponse_5(Object parent, Invocation parentInvocation)
+class _FakeLocationRepository_5 extends _i1.SmartFake
+    implements _i7.LocationRepository {
+  _FakeLocationRepository_5(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreamedResponse_6 extends _i1.SmartFake
-    implements _i7.StreamedResponse {
-  _FakeStreamedResponse_6(Object parent, Invocation parentInvocation)
+class _FakeResponse_6 extends _i1.SmartFake implements _i8.Response {
+  _FakeResponse_6(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeStreamedResponse_7 extends _i1.SmartFake
+    implements _i8.StreamedResponse {
+  _FakeStreamedResponse_7(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -98,7 +111,7 @@ class MockAuthRepository extends _i1.Mock implements _i5.AuthRepository {
   }
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, String>> register({
+  _i9.Future<_i2.Either<_i10.Failure, String>> register({
     required String? name,
     required String? email,
     required String? password,
@@ -108,8 +121,8 @@ class MockAuthRepository extends _i1.Mock implements _i5.AuthRepository {
       #email: email,
       #password: password,
     }),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
-      _FakeEither_0<_i9.Failure, String>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
         this,
         Invocation.method(#register, [], {
           #name: name,
@@ -118,34 +131,34 @@ class MockAuthRepository extends _i1.Mock implements _i5.AuthRepository {
         }),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, _i10.Session>> login({
+  _i9.Future<_i2.Either<_i10.Failure, _i11.Session>> login({
     required String? email,
     required String? password,
   }) => (super.noSuchMethod(
     Invocation.method(#login, [], {#email: email, #password: password}),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, _i10.Session>>.value(
-      _FakeEither_0<_i9.Failure, _i10.Session>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, _i11.Session>>.value(
+      _FakeEither_0<_i10.Failure, _i11.Session>(
         this,
         Invocation.method(#login, [], {#email: email, #password: password}),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, _i10.Session>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, _i11.Session>>);
 
   @override
-  _i8.Future<_i10.Session?> getSession() => (super.noSuchMethod(
+  _i9.Future<_i11.Session?> getSession() => (super.noSuchMethod(
     Invocation.method(#getSession, []),
-    returnValue: _i8.Future<_i10.Session?>.value(),
-  ) as _i8.Future<_i10.Session?>);
+    returnValue: _i9.Future<_i11.Session?>.value(),
+  ) as _i9.Future<_i11.Session?>);
 
   @override
-  _i8.Future<void> logout() => (super.noSuchMethod(
+  _i9.Future<void> logout() => (super.noSuchMethod(
     Invocation.method(#logout, []),
-    returnValue: _i8.Future<void>.value(),
-    returnValueForMissingStub: _i8.Future<void>.value(),
-  ) as _i8.Future<void>);
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
 }
 
 /// A class which mocks [StoryRepository].
@@ -157,33 +170,33 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
   }
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> getStories({
+  _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>> getStories({
     required int? page,
     required int? size,
   }) => (super.noSuchMethod(
     Invocation.method(#getStories, [], {#page: page, #size: size}),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
-      _FakeEither_0<_i9.Failure, List<_i11.Story>>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>>.value(
+      _FakeEither_0<_i10.Failure, List<_i12.Story>>(
         this,
         Invocation.method(#getStories, [], {#page: page, #size: size}),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>>);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, _i11.Story>> getStoryDetail(String? id) =>
+  _i9.Future<_i2.Either<_i10.Failure, _i12.Story>> getStoryDetail(String? id) =>
       (super.noSuchMethod(
         Invocation.method(#getStoryDetail, [id]),
-        returnValue: _i8.Future<_i2.Either<_i9.Failure, _i11.Story>>.value(
-          _FakeEither_0<_i9.Failure, _i11.Story>(
+        returnValue: _i9.Future<_i2.Either<_i10.Failure, _i12.Story>>.value(
+          _FakeEither_0<_i10.Failure, _i12.Story>(
             this,
             Invocation.method(#getStoryDetail, [id]),
           ),
         ),
-      ) as _i8.Future<_i2.Either<_i9.Failure, _i11.Story>>);
+      ) as _i9.Future<_i2.Either<_i10.Failure, _i12.Story>>);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, String>> addStory({
+  _i9.Future<_i2.Either<_i10.Failure, String>> addStory({
     required String? description,
     required List<int>? photoBytes,
     required String? fileName,
@@ -193,8 +206,8 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
       #photoBytes: photoBytes,
       #fileName: fileName,
     }),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
-      _FakeEither_0<_i9.Failure, String>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
         this,
         Invocation.method(#addStory, [], {
           #description: description,
@@ -203,20 +216,20 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
         }),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
 }
 
 /// A class which mocks [AuthRemoteDataSource].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAuthRemoteDataSource extends _i1.Mock
-    implements _i12.AuthRemoteDataSource {
+    implements _i13.AuthRemoteDataSource {
   MockAuthRemoteDataSource() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i8.Future<String> register({
+  _i9.Future<String> register({
     required String? name,
     required String? email,
     required String? password,
@@ -226,8 +239,8 @@ class MockAuthRemoteDataSource extends _i1.Mock
       #email: email,
       #password: password,
     }),
-    returnValue: _i8.Future<String>.value(
-      _i13.dummyValue<String>(
+    returnValue: _i9.Future<String>.value(
+      _i14.dummyValue<String>(
         this,
         Invocation.method(#register, [], {
           #name: name,
@@ -236,87 +249,87 @@ class MockAuthRemoteDataSource extends _i1.Mock
         }),
       ),
     ),
-  ) as _i8.Future<String>);
+  ) as _i9.Future<String>);
 
   @override
-  _i8.Future<_i3.SessionModel> login({
+  _i9.Future<_i3.SessionModel> login({
     required String? email,
     required String? password,
   }) => (super.noSuchMethod(
     Invocation.method(#login, [], {#email: email, #password: password}),
-    returnValue: _i8.Future<_i3.SessionModel>.value(
+    returnValue: _i9.Future<_i3.SessionModel>.value(
       _FakeSessionModel_1(
         this,
         Invocation.method(#login, [], {#email: email, #password: password}),
       ),
     ),
-  ) as _i8.Future<_i3.SessionModel>);
+  ) as _i9.Future<_i3.SessionModel>);
 }
 
 /// A class which mocks [AuthLocalDataSource].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAuthLocalDataSource extends _i1.Mock
-    implements _i14.AuthLocalDataSource {
+    implements _i15.AuthLocalDataSource {
   MockAuthLocalDataSource() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i8.Future<void> saveSession(_i3.SessionModel? session) =>
+  _i9.Future<void> saveSession(_i3.SessionModel? session) =>
       (super.noSuchMethod(
         Invocation.method(#saveSession, [session]),
-        returnValue: _i8.Future<void>.value(),
-        returnValueForMissingStub: _i8.Future<void>.value(),
-      ) as _i8.Future<void>);
+        returnValue: _i9.Future<void>.value(),
+        returnValueForMissingStub: _i9.Future<void>.value(),
+      ) as _i9.Future<void>);
 
   @override
-  _i8.Future<_i3.SessionModel?> getSession() => (super.noSuchMethod(
+  _i9.Future<_i3.SessionModel?> getSession() => (super.noSuchMethod(
     Invocation.method(#getSession, []),
-    returnValue: _i8.Future<_i3.SessionModel?>.value(),
-  ) as _i8.Future<_i3.SessionModel?>);
+    returnValue: _i9.Future<_i3.SessionModel?>.value(),
+  ) as _i9.Future<_i3.SessionModel?>);
 
   @override
-  _i8.Future<void> clearSession() => (super.noSuchMethod(
+  _i9.Future<void> clearSession() => (super.noSuchMethod(
     Invocation.method(#clearSession, []),
-    returnValue: _i8.Future<void>.value(),
-    returnValueForMissingStub: _i8.Future<void>.value(),
-  ) as _i8.Future<void>);
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
 }
 
 /// A class which mocks [StoryRemoteDataSource].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockStoryRemoteDataSource extends _i1.Mock
-    implements _i15.StoryRemoteDataSource {
+    implements _i16.StoryRemoteDataSource {
   MockStoryRemoteDataSource() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i8.Future<List<_i4.StoryModel>> getStories(
+  _i9.Future<List<_i4.StoryModel>> getStories(
     String? token, {
     required int? page,
     required int? size,
   }) => (super.noSuchMethod(
     Invocation.method(#getStories, [token], {#page: page, #size: size}),
-    returnValue: _i8.Future<List<_i4.StoryModel>>.value(<_i4.StoryModel>[]),
-  ) as _i8.Future<List<_i4.StoryModel>>);
+    returnValue: _i9.Future<List<_i4.StoryModel>>.value(<_i4.StoryModel>[]),
+  ) as _i9.Future<List<_i4.StoryModel>>);
 
   @override
-  _i8.Future<_i4.StoryModel> getStoryDetail(String? token, String? id) =>
+  _i9.Future<_i4.StoryModel> getStoryDetail(String? token, String? id) =>
       (super.noSuchMethod(
         Invocation.method(#getStoryDetail, [token, id]),
-        returnValue: _i8.Future<_i4.StoryModel>.value(
+        returnValue: _i9.Future<_i4.StoryModel>.value(
           _FakeStoryModel_2(
             this,
             Invocation.method(#getStoryDetail, [token, id]),
           ),
         ),
-      ) as _i8.Future<_i4.StoryModel>);
+      ) as _i9.Future<_i4.StoryModel>);
 
   @override
-  _i8.Future<String> addStory({
+  _i9.Future<String> addStory({
     required String? token,
     required String? description,
     required List<int>? photoBytes,
@@ -328,8 +341,8 @@ class MockStoryRemoteDataSource extends _i1.Mock
       #photoBytes: photoBytes,
       #fileName: fileName,
     }),
-    returnValue: _i8.Future<String>.value(
-      _i13.dummyValue<String>(
+    returnValue: _i9.Future<String>.value(
+      _i14.dummyValue<String>(
         this,
         Invocation.method(#addStory, [], {
           #token: token,
@@ -339,13 +352,13 @@ class MockStoryRemoteDataSource extends _i1.Mock
         }),
       ),
     ),
-  ) as _i8.Future<String>);
+  ) as _i9.Future<String>);
 }
 
 /// A class which mocks [LoginUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLoginUsecase extends _i1.Mock implements _i16.LoginUsecase {
+class MockLoginUsecase extends _i1.Mock implements _i17.LoginUsecase {
   MockLoginUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -357,24 +370,24 @@ class MockLoginUsecase extends _i1.Mock implements _i16.LoginUsecase {
   ) as _i5.AuthRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, _i10.Session>> execute({
+  _i9.Future<_i2.Either<_i10.Failure, _i11.Session>> execute({
     required String? email,
     required String? password,
   }) => (super.noSuchMethod(
     Invocation.method(#execute, [], {#email: email, #password: password}),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, _i10.Session>>.value(
-      _FakeEither_0<_i9.Failure, _i10.Session>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, _i11.Session>>.value(
+      _FakeEither_0<_i10.Failure, _i11.Session>(
         this,
         Invocation.method(#execute, [], {#email: email, #password: password}),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, _i10.Session>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, _i11.Session>>);
 }
 
 /// A class which mocks [RegisterUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockRegisterUsecase extends _i1.Mock implements _i17.RegisterUsecase {
+class MockRegisterUsecase extends _i1.Mock implements _i18.RegisterUsecase {
   MockRegisterUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -386,7 +399,7 @@ class MockRegisterUsecase extends _i1.Mock implements _i17.RegisterUsecase {
   ) as _i5.AuthRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, String>> execute({
+  _i9.Future<_i2.Either<_i10.Failure, String>> execute({
     required String? name,
     required String? email,
     required String? password,
@@ -396,8 +409,8 @@ class MockRegisterUsecase extends _i1.Mock implements _i17.RegisterUsecase {
       #email: email,
       #password: password,
     }),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
-      _FakeEither_0<_i9.Failure, String>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
         this,
         Invocation.method(#execute, [], {
           #name: name,
@@ -406,13 +419,13 @@ class MockRegisterUsecase extends _i1.Mock implements _i17.RegisterUsecase {
         }),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
 }
 
 /// A class which mocks [GetSessionUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockGetSessionUsecase extends _i1.Mock implements _i18.GetSessionUsecase {
+class MockGetSessionUsecase extends _i1.Mock implements _i19.GetSessionUsecase {
   MockGetSessionUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -424,16 +437,16 @@ class MockGetSessionUsecase extends _i1.Mock implements _i18.GetSessionUsecase {
   ) as _i5.AuthRepository);
 
   @override
-  _i8.Future<_i10.Session?> execute() => (super.noSuchMethod(
+  _i9.Future<_i11.Session?> execute() => (super.noSuchMethod(
     Invocation.method(#execute, []),
-    returnValue: _i8.Future<_i10.Session?>.value(),
-  ) as _i8.Future<_i10.Session?>);
+    returnValue: _i9.Future<_i11.Session?>.value(),
+  ) as _i9.Future<_i11.Session?>);
 }
 
 /// A class which mocks [LogoutUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLogoutUsecase extends _i1.Mock implements _i19.LogoutUsecase {
+class MockLogoutUsecase extends _i1.Mock implements _i20.LogoutUsecase {
   MockLogoutUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -445,17 +458,17 @@ class MockLogoutUsecase extends _i1.Mock implements _i19.LogoutUsecase {
   ) as _i5.AuthRepository);
 
   @override
-  _i8.Future<void> execute() => (super.noSuchMethod(
+  _i9.Future<void> execute() => (super.noSuchMethod(
     Invocation.method(#execute, []),
-    returnValue: _i8.Future<void>.value(),
-    returnValueForMissingStub: _i8.Future<void>.value(),
-  ) as _i8.Future<void>);
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
 }
 
 /// A class which mocks [GetStoriesUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockGetStoriesUsecase extends _i1.Mock implements _i20.GetStoriesUsecase {
+class MockGetStoriesUsecase extends _i1.Mock implements _i21.GetStoriesUsecase {
   MockGetStoriesUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -467,25 +480,25 @@ class MockGetStoriesUsecase extends _i1.Mock implements _i20.GetStoriesUsecase {
   ) as _i6.StoryRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> execute({
+  _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>> execute({
     required int? page,
     required int? size,
   }) => (super.noSuchMethod(
     Invocation.method(#execute, [], {#page: page, #size: size}),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
-      _FakeEither_0<_i9.Failure, List<_i11.Story>>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>>.value(
+      _FakeEither_0<_i10.Failure, List<_i12.Story>>(
         this,
         Invocation.method(#execute, [], {#page: page, #size: size}),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, List<_i12.Story>>>);
 }
 
 /// A class which mocks [GetStoryDetailByIdUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockGetStoryDetailByIdUsecase extends _i1.Mock
-    implements _i21.GetStoryDetailByIdUsecase {
+    implements _i22.GetStoryDetailByIdUsecase {
   MockGetStoryDetailByIdUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -497,22 +510,22 @@ class MockGetStoryDetailByIdUsecase extends _i1.Mock
   ) as _i6.StoryRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, _i11.Story>> execute(String? id) =>
+  _i9.Future<_i2.Either<_i10.Failure, _i12.Story>> execute(String? id) =>
       (super.noSuchMethod(
         Invocation.method(#execute, [id]),
-        returnValue: _i8.Future<_i2.Either<_i9.Failure, _i11.Story>>.value(
-          _FakeEither_0<_i9.Failure, _i11.Story>(
+        returnValue: _i9.Future<_i2.Either<_i10.Failure, _i12.Story>>.value(
+          _FakeEither_0<_i10.Failure, _i12.Story>(
             this,
             Invocation.method(#execute, [id]),
           ),
         ),
-      ) as _i8.Future<_i2.Either<_i9.Failure, _i11.Story>>);
+      ) as _i9.Future<_i2.Either<_i10.Failure, _i12.Story>>);
 }
 
 /// A class which mocks [AddStoryUsecase].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAddStoryUsecase extends _i1.Mock implements _i22.AddStoryUsecase {
+class MockAddStoryUsecase extends _i1.Mock implements _i23.AddStoryUsecase {
   MockAddStoryUsecase() {
     _i1.throwOnMissingStub(this);
   }
@@ -524,7 +537,7 @@ class MockAddStoryUsecase extends _i1.Mock implements _i22.AddStoryUsecase {
   ) as _i6.StoryRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, String>> execute({
+  _i9.Future<_i2.Either<_i10.Failure, String>> execute({
     required String? description,
     required List<int>? photoBytes,
     required String? fileName,
@@ -534,8 +547,8 @@ class MockAddStoryUsecase extends _i1.Mock implements _i22.AddStoryUsecase {
       #photoBytes: photoBytes,
       #fileName: fileName,
     }),
-    returnValue: _i8.Future<_i2.Either<_i9.Failure, String>>.value(
-      _FakeEither_0<_i9.Failure, String>(
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
         this,
         Invocation.method(#execute, [], {
           #description: description,
@@ -544,55 +557,164 @@ class MockAddStoryUsecase extends _i1.Mock implements _i22.AddStoryUsecase {
         }),
       ),
     ),
-  ) as _i8.Future<_i2.Either<_i9.Failure, String>>);
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
+}
+
+/// A class which mocks [LocationRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockLocationRepository extends _i1.Mock
+    implements _i7.LocationRepository {
+  MockLocationRepository() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i9.Future<_i2.Either<_i10.Failure, String>> getAddress(
+    double? lat,
+    double? lon,
+  ) => (super.noSuchMethod(
+    Invocation.method(#getAddress, [lat, lon]),
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
+        this,
+        Invocation.method(#getAddress, [lat, lon]),
+      ),
+    ),
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
+}
+
+/// A class which mocks [GetAddressUsecase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetAddressUsecase extends _i1.Mock implements _i24.GetAddressUsecase {
+  MockGetAddressUsecase() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i7.LocationRepository get repository => (super.noSuchMethod(
+    Invocation.getter(#repository),
+    returnValue: _FakeLocationRepository_5(
+      this,
+      Invocation.getter(#repository),
+    ),
+  ) as _i7.LocationRepository);
+
+  @override
+  _i9.Future<_i2.Either<_i10.Failure, String>> execute(
+    double? lat,
+    double? lon,
+  ) => (super.noSuchMethod(
+    Invocation.method(#execute, [lat, lon]),
+    returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
+      _FakeEither_0<_i10.Failure, String>(
+        this,
+        Invocation.method(#execute, [lat, lon]),
+      ),
+    ),
+  ) as _i9.Future<_i2.Either<_i10.Failure, String>>);
+}
+
+/// A class which mocks [Geocoding].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGeocoding extends _i1.Mock implements _i25.Geocoding {
+  MockGeocoding() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i9.Future<List<_i26.Location>> locationFromAddress(
+    String? address, {
+    _i27.Locale? locale,
+  }) => (super.noSuchMethod(
+    Invocation.method(#locationFromAddress, [address], {#locale: locale}),
+    returnValue: _i9.Future<List<_i26.Location>>.value(<_i26.Location>[]),
+  ) as _i9.Future<List<_i26.Location>>);
+
+  @override
+  _i9.Future<List<_i26.Placemark>> placemarkFromAddress(
+    String? address, {
+    _i27.Locale? locale,
+  }) => (super.noSuchMethod(
+    Invocation.method(#placemarkFromAddress, [address], {#locale: locale}),
+    returnValue: _i9.Future<List<_i26.Placemark>>.value(<_i26.Placemark>[]),
+  ) as _i9.Future<List<_i26.Placemark>>);
+
+  @override
+  _i9.Future<List<_i26.Placemark>> placemarkFromCoordinates(
+    double? latitude,
+    double? longitude, {
+    _i27.Locale? locale,
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #placemarkFromCoordinates,
+      [latitude, longitude],
+      {#locale: locale},
+    ),
+    returnValue: _i9.Future<List<_i26.Placemark>>.value(<_i26.Placemark>[]),
+  ) as _i9.Future<List<_i26.Placemark>>);
+
+  @override
+  _i9.Future<bool> isPresent() => (super.noSuchMethod(
+    Invocation.method(#isPresent, []),
+    returnValue: _i9.Future<bool>.value(false),
+  ) as _i9.Future<bool>);
+
+  @override
+  void setLocaleIdentifier(String? localeIdentifier) => super.noSuchMethod(
+    Invocation.method(#setLocaleIdentifier, [localeIdentifier]),
+    returnValueForMissingStub: null,
+  );
 }
 
 /// A class which mocks [Client].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockHttpClient extends _i1.Mock implements _i7.Client {
+class MockHttpClient extends _i1.Mock implements _i8.Client {
   MockHttpClient() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i8.Future<_i7.Response> head(Uri? url, {Map<String, String>? headers}) =>
+  _i9.Future<_i8.Response> head(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#head, [url], {#headers: headers}),
-        returnValue: _i8.Future<_i7.Response>.value(
-          _FakeResponse_5(
+        returnValue: _i9.Future<_i8.Response>.value(
+          _FakeResponse_6(
             this,
             Invocation.method(#head, [url], {#headers: headers}),
           ),
         ),
-      ) as _i8.Future<_i7.Response>);
+      ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<_i7.Response> get(Uri? url, {Map<String, String>? headers}) =>
+  _i9.Future<_i8.Response> get(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#get, [url], {#headers: headers}),
-        returnValue: _i8.Future<_i7.Response>.value(
-          _FakeResponse_5(
+        returnValue: _i9.Future<_i8.Response>.value(
+          _FakeResponse_6(
             this,
             Invocation.method(#get, [url], {#headers: headers}),
           ),
         ),
-      ) as _i8.Future<_i7.Response>);
+      ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<_i7.Response> post(
+  _i9.Future<_i8.Response> post(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i23.Encoding? encoding,
+    _i28.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #post,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i8.Future<_i7.Response>.value(
-      _FakeResponse_5(
+    returnValue: _i9.Future<_i8.Response>.value(
+      _FakeResponse_6(
         this,
         Invocation.method(
           #post,
@@ -601,22 +723,22 @@ class MockHttpClient extends _i1.Mock implements _i7.Client {
         ),
       ),
     ),
-  ) as _i8.Future<_i7.Response>);
+  ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<_i7.Response> put(
+  _i9.Future<_i8.Response> put(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i23.Encoding? encoding,
+    _i28.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #put,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i8.Future<_i7.Response>.value(
-      _FakeResponse_5(
+    returnValue: _i9.Future<_i8.Response>.value(
+      _FakeResponse_6(
         this,
         Invocation.method(
           #put,
@@ -625,22 +747,22 @@ class MockHttpClient extends _i1.Mock implements _i7.Client {
         ),
       ),
     ),
-  ) as _i8.Future<_i7.Response>);
+  ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<_i7.Response> patch(
+  _i9.Future<_i8.Response> patch(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i23.Encoding? encoding,
+    _i28.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #patch,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i8.Future<_i7.Response>.value(
-      _FakeResponse_5(
+    returnValue: _i9.Future<_i8.Response>.value(
+      _FakeResponse_6(
         this,
         Invocation.method(
           #patch,
@@ -649,22 +771,22 @@ class MockHttpClient extends _i1.Mock implements _i7.Client {
         ),
       ),
     ),
-  ) as _i8.Future<_i7.Response>);
+  ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<_i7.Response> delete(
+  _i9.Future<_i8.Response> delete(
     Uri? url, {
     Map<String, String>? headers,
     Object? body,
-    _i23.Encoding? encoding,
+    _i28.Encoding? encoding,
   }) => (super.noSuchMethod(
     Invocation.method(
       #delete,
       [url],
       {#headers: headers, #body: body, #encoding: encoding},
     ),
-    returnValue: _i8.Future<_i7.Response>.value(
-      _FakeResponse_5(
+    returnValue: _i9.Future<_i8.Response>.value(
+      _FakeResponse_6(
         this,
         Invocation.method(
           #delete,
@@ -673,37 +795,37 @@ class MockHttpClient extends _i1.Mock implements _i7.Client {
         ),
       ),
     ),
-  ) as _i8.Future<_i7.Response>);
+  ) as _i9.Future<_i8.Response>);
 
   @override
-  _i8.Future<String> read(Uri? url, {Map<String, String>? headers}) =>
+  _i9.Future<String> read(Uri? url, {Map<String, String>? headers}) =>
       (super.noSuchMethod(
         Invocation.method(#read, [url], {#headers: headers}),
-        returnValue: _i8.Future<String>.value(
-          _i13.dummyValue<String>(
+        returnValue: _i9.Future<String>.value(
+          _i14.dummyValue<String>(
             this,
             Invocation.method(#read, [url], {#headers: headers}),
           ),
         ),
-      ) as _i8.Future<String>);
+      ) as _i9.Future<String>);
 
   @override
-  _i8.Future<_i24.Uint8List> readBytes(
+  _i9.Future<_i29.Uint8List> readBytes(
     Uri? url, {
     Map<String, String>? headers,
   }) => (super.noSuchMethod(
     Invocation.method(#readBytes, [url], {#headers: headers}),
-    returnValue: _i8.Future<_i24.Uint8List>.value(_i24.Uint8List(0)),
-  ) as _i8.Future<_i24.Uint8List>);
+    returnValue: _i9.Future<_i29.Uint8List>.value(_i29.Uint8List(0)),
+  ) as _i9.Future<_i29.Uint8List>);
 
   @override
-  _i8.Future<_i7.StreamedResponse> send(_i7.BaseRequest? request) =>
+  _i9.Future<_i8.StreamedResponse> send(_i8.BaseRequest? request) =>
       (super.noSuchMethod(
         Invocation.method(#send, [request]),
-        returnValue: _i8.Future<_i7.StreamedResponse>.value(
-          _FakeStreamedResponse_6(this, Invocation.method(#send, [request])),
+        returnValue: _i9.Future<_i8.StreamedResponse>.value(
+          _FakeStreamedResponse_7(this, Invocation.method(#send, [request])),
         ),
-      ) as _i8.Future<_i7.StreamedResponse>);
+      ) as _i9.Future<_i8.StreamedResponse>);
 
   @override
   void close() => super.noSuchMethod(

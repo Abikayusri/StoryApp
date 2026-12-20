@@ -33,6 +33,9 @@
   "pickPhotoFirst": "Choose a photo first",
   "uploadSuccess": "Story uploaded",
   "storyDetailTitle": "Story detail",
+  "tapMarkerForAddress": "Tap the marker to see the address",
+  "loadingAddress": "Loading address…",
+  "addressNotFound": "Address not found",
   "storyPhotoBy": "Photo by {name}",
   "@storyPhotoBy": {
     "placeholders": {

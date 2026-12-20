@@ -112,6 +112,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyDetailTitle => 'Detail cerita';
 
   @override
+  String get tapMarkerForAddress => 'Tekan marker untuk melihat alamat';
+
+  @override
+  String get loadingAddress => 'Memuat alamat…';
+
+  @override
+  String get addressNotFound => 'Alamat tidak ditemukan';
+
+  @override
   String storyPhotoBy(String name) {
     return 'Foto oleh $name';
   }

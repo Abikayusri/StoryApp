@@ -16,6 +16,7 @@ import 'package:story_app/presentation/page/splash_page.dart';
 import 'package:story_app/presentation/page/story_detail_page.dart';
 import 'package:story_app/presentation/page/story_list_page.dart';
 import 'package:story_app/presentation/provider/add_story_provider.dart';
+import 'package:story_app/presentation/provider/address_provider.dart';
 import 'package:story_app/presentation/provider/auth_provider.dart';
 import 'package:story_app/presentation/provider/story_detail_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
@@ -62,6 +63,9 @@ void main() {
     );
     locator.registerFactory(
       () => AddStoryProvider(addStoryUsecase: addStoryUsecase),
+    );
+    locator.registerFactory(
+      () => AddressProvider(getAddressUsecase: MockGetAddressUsecase()),
     );
 
     authProvider = AuthProvider(

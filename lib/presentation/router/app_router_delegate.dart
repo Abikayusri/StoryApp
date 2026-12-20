@@ -9,6 +9,7 @@ import 'package:story_app/presentation/page/splash_page.dart';
 import 'package:story_app/presentation/page/story_detail_page.dart';
 import 'package:story_app/presentation/page/story_list_page.dart';
 import 'package:story_app/presentation/provider/add_story_provider.dart';
+import 'package:story_app/presentation/provider/address_provider.dart';
 import 'package:story_app/presentation/provider/auth_provider.dart';
 import 'package:story_app/presentation/provider/story_detail_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
@@ -109,8 +110,13 @@ class AppRouterDelegate extends RouterDelegate<Object>
     if (_selectedStoryId case final id?)
       MaterialPage(
         key: ValueKey('story-$id'),
-        child: ChangeNotifierProvider(
-          create: (_) => locator<StoryDetailProvider>()..fetchStory(id),
+        child: MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (_) => locator<StoryDetailProvider>()..fetchStory(id),
+            ),
+            ChangeNotifierProvider(create: (_) => locator<AddressProvider>()),
+          ],
           child: StoryDetailPage(storyId: id),
         ),
       ),

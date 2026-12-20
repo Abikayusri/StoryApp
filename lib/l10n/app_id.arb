@@ -33,5 +33,8 @@
   "pickPhotoFirst": "Pilih foto dulu",
   "uploadSuccess": "Cerita berhasil diunggah",
   "storyDetailTitle": "Detail cerita",
+  "tapMarkerForAddress": "Tekan marker untuk melihat alamat",
+  "loadingAddress": "Memuat alamat…",
+  "addressNotFound": "Alamat tidak ditemukan",
   "storyPhotoBy": "Foto oleh {name}"
 }
