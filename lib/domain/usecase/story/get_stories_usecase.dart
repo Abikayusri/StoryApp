@@ -8,7 +8,10 @@ class GetStoriesUsecase {
 
   GetStoriesUsecase(this.repository);
 
-  Future<Either<Failure, List<Story>>> execute() {
-    return repository.getStories();
+  Future<Either<Failure, List<Story>>> execute({
+    required int page,
+    required int size,
+  }) {
+    return repository.getStories(page: page, size: size);
   }
 }

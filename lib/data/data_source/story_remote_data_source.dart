@@ -4,7 +4,11 @@ import 'package:story_app/data/data_source/api_response.dart';
 import 'package:story_app/data/models/story_model.dart';
 
 abstract class StoryRemoteDataSource {
-  Future<List<StoryModel>> getStories(String token);
+  Future<List<StoryModel>> getStories(
+    String token, {
+    required int page,
+    required int size,
+  });
 
   Future<StoryModel> getStoryDetail(String token, String id);
 
@@ -26,9 +30,13 @@ class StoryRemoteDataSourceImpl implements StoryRemoteDataSource {
   };
 
   @override
-  Future<List<StoryModel>> getStories(String token) async {
+  Future<List<StoryModel>> getStories(
+    String token, {
+    required int page,
+    required int size,
+  }) async {
     final response = await client.get(
-      Uri.parse('$baseUrl/stories'),
+      Uri.parse('$baseUrl/stories?page=$page&size=$size'),
       headers: _authHeader(token),
     );
 

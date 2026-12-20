@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/common/result_state.dart';
 import 'package:story_app/l10n/app_localizations.dart';
+import 'package:story_app/presentation/animation/fade_slide_in.dart';
+import 'package:story_app/presentation/animation/load_more_footer.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 import 'package:story_app/presentation/widgets/error_view.dart';
 import 'package:story_app/presentation/widgets/language_button.dart';
@@ -72,12 +74,17 @@ class _StoryListPageState extends State<StoryListPage> {
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-                  itemCount: data.length,
+                  itemCount: data.length + (provider.hasMore ? 1 : 0),
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) => StoryCard(
-                    story: data[index],
-                    onTap: () => widget.onTapStory(data[index].id),
-                  ),
+                  itemBuilder: (context, index) {
+                    if (index == data.length) return const LoadMoreFooter();
+                    return FadeSlideIn(
+                      child: StoryCard(
+                        story: data[index],
+                        onTap: () => widget.onTapStory(data[index].id),
+                      ),
+                    );
+                  },
                 ),
         ),
       },

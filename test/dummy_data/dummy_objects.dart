@@ -36,3 +36,8 @@ final testStoryModel = StoryModel(
   lat: -10.212,
   lon: -16.002,
 );
+
+List<Story> testStories(int from, int count) => [
+  for (var i = from; i < from + count; i++)
+    testStory.copyWith(id: 'story-$i', name: 'User $i'),
+];

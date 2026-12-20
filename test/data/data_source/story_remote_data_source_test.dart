@@ -24,14 +24,14 @@ void main() {
   });
 
   group('getStories', () {
-    final url = Uri.parse('$baseUrl/stories');
+    final url = Uri.parse('$baseUrl/stories?page=2&size=10');
 
-    test('should return stories with the bearer token', () async {
+    test('should return the requested page with the bearer token', () async {
       when(mockHttpClient.get(url, headers: authHeader)).thenAnswer(
         (_) async => http.Response(readJson('dummy_data/stories.json'), 200),
       );
 
-      final result = await dataSource.getStories(token);
+      final result = await dataSource.getStories(token, page: 2, size: 10);
 
       expect(result, [testStoryModel]);
     });
@@ -45,7 +45,7 @@ void main() {
       );
 
       expect(
-        () => dataSource.getStories(token),
+        () => dataSource.getStories(token, page: 2, size: 10),
         throwsA(isA<ServerException>()),
       );
     });

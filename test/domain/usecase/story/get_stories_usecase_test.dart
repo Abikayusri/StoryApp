@@ -17,19 +17,19 @@ void main() {
   });
 
   test('should return story list from the repository', () async {
-    when(mockStoryRepository.getStories())
+    when(mockStoryRepository.getStories(page: 2, size: 10))
         .thenAnswer((_) async => Right(testStoryList));
 
-    final result = await usecase.execute();
+    final result = await usecase.execute(page: 2, size: 10);
 
     expect(result, Right(testStoryList));
   });
 
   test('should return failure from the repository', () async {
-    when(mockStoryRepository.getStories())
+    when(mockStoryRepository.getStories(page: 2, size: 10))
         .thenAnswer((_) async => const Left(ConnectionFailure('No internet')));
 
-    final result = await usecase.execute();
+    final result = await usecase.execute(page: 2, size: 10);
 
     expect(result, const Left(ConnectionFailure('No internet')));
   });

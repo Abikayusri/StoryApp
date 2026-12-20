@@ -29,10 +29,10 @@ void main() {
 
   group('getStories', () {
     test('should return stories using the saved token', () async {
-      when(mockRemote.getStories(token))
+      when(mockRemote.getStories(token, page: 2, size: 10))
           .thenAnswer((_) async => [testStoryModel]);
 
-      final result = await repository.getStories();
+      final result = await repository.getStories(page: 2, size: 10);
 
       expect(result.getOrElse(() => []), [testStory]);
     });
@@ -40,7 +40,7 @@ void main() {
     test('should fail without calling the API when not logged in', () async {
       when(mockLocal.getSession()).thenAnswer((_) async => null);
 
-      final result = await repository.getStories();
+      final result = await repository.getStories(page: 2, size: 10);
 
       expect(
         result,
@@ -50,21 +50,21 @@ void main() {
     });
 
     test('should return ServerFailure with the API message', () async {
-      when(mockRemote.getStories(token))
+      when(mockRemote.getStories(token, page: 2, size: 10))
           .thenThrow(ServerException('Missing authentication'));
 
       expect(
-        await repository.getStories(),
+        await repository.getStories(page: 2, size: 10),
         const Left(ServerFailure('Missing authentication')),
       );
     });
 
     test('should return ConnectionFailure when offline', () async {
-      when(mockRemote.getStories(token))
+      when(mockRemote.getStories(token, page: 2, size: 10))
           .thenThrow(const SocketException('offline'));
 
       expect(
-        await repository.getStories(),
+        await repository.getStories(page: 2, size: 10),
         const Left(ConnectionFailure('Failed to connect to the network')),
       );
     });

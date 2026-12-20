@@ -50,7 +50,7 @@ void main() {
     getStoryDetailUsecase = MockGetStoryDetailByIdUsecase();
     addStoryUsecase = MockAddStoryUsecase();
 
-    when(getStoriesUsecase.execute())
+    when(getStoriesUsecase.execute(page: 1, size: 10))
         .thenAnswer((_) async => Right(testStoryList));
     when(getStoryDetailUsecase.execute(testStory.id))
         .thenAnswer((_) async => Right(testStory));
@@ -196,7 +196,7 @@ void main() {
 
       expect(find.byType(AddStoryPage), findsNothing);
       expect(find.byType(StoryListPage), findsOneWidget);
-      verify(getStoriesUsecase.execute()).called(2);
+      verify(getStoriesUsecase.execute(page: 1, size: 10)).called(2);
       expect(await pressBack(tester), isFalse);
     },
   );

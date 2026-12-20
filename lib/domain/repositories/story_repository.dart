@@ -3,7 +3,10 @@ import 'package:story_app/common/failure.dart';
 import 'package:story_app/domain/entities/story.dart';
 
 abstract class StoryRepository {
-  Future<Either<Failure, List<Story>>> getStories();
+  Future<Either<Failure, List<Story>>> getStories({
+    required int page,
+    required int size,
+  });
 
   Future<Either<Failure, Story>> getStoryDetail(String id);
 

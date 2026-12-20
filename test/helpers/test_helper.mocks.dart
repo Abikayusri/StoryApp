@@ -157,17 +157,18 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
   }
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> getStories() =>
-      (super.noSuchMethod(
-        Invocation.method(#getStories, []),
-        returnValue:
-            _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
-              _FakeEither_0<_i9.Failure, List<_i11.Story>>(
-                this,
-                Invocation.method(#getStories, []),
-              ),
-            ),
-      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
+  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> getStories({
+    required int? page,
+    required int? size,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getStories, [], {#page: page, #size: size}),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i11.Story>>(
+        this,
+        Invocation.method(#getStories, [], {#page: page, #size: size}),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
 
   @override
   _i8.Future<_i2.Either<_i9.Failure, _i11.Story>> getStoryDetail(String? id) =>
@@ -293,11 +294,14 @@ class MockStoryRemoteDataSource extends _i1.Mock
   }
 
   @override
-  _i8.Future<List<_i4.StoryModel>> getStories(String? token) =>
-      (super.noSuchMethod(
-        Invocation.method(#getStories, [token]),
-        returnValue: _i8.Future<List<_i4.StoryModel>>.value(<_i4.StoryModel>[]),
-      ) as _i8.Future<List<_i4.StoryModel>>);
+  _i8.Future<List<_i4.StoryModel>> getStories(
+    String? token, {
+    required int? page,
+    required int? size,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getStories, [token], {#page: page, #size: size}),
+    returnValue: _i8.Future<List<_i4.StoryModel>>.value(<_i4.StoryModel>[]),
+  ) as _i8.Future<List<_i4.StoryModel>>);
 
   @override
   _i8.Future<_i4.StoryModel> getStoryDetail(String? token, String? id) =>
@@ -463,17 +467,18 @@ class MockGetStoriesUsecase extends _i1.Mock implements _i20.GetStoriesUsecase {
   ) as _i6.StoryRepository);
 
   @override
-  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> execute() =>
-      (super.noSuchMethod(
-        Invocation.method(#execute, []),
-        returnValue:
-            _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
-              _FakeEither_0<_i9.Failure, List<_i11.Story>>(
-                this,
-                Invocation.method(#execute, []),
-              ),
-            ),
-      ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
+  _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>> execute({
+    required int? page,
+    required int? size,
+  }) => (super.noSuchMethod(
+    Invocation.method(#execute, [], {#page: page, #size: size}),
+    returnValue: _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>.value(
+      _FakeEither_0<_i9.Failure, List<_i11.Story>>(
+        this,
+        Invocation.method(#execute, [], {#page: page, #size: size}),
+      ),
+    ),
+  ) as _i8.Future<_i2.Either<_i9.Failure, List<_i11.Story>>>);
 }
 
 /// A class which mocks [GetStoryDetailByIdUsecase].

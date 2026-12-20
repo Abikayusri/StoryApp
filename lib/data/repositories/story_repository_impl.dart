@@ -20,9 +20,16 @@ class StoryRepositoryImpl implements StoryRepository {
   });
 
   @override
-  Future<Either<Failure, List<Story>>> getStories() {
+  Future<Either<Failure, List<Story>>> getStories({
+    required int page,
+    required int size,
+  }) {
     return _withToken((token) async {
-      final stories = await remoteDataSource.getStories(token);
+      final stories = await remoteDataSource.getStories(
+        token,
+        page: page,
+        size: size,
+      );
       return stories.map((story) => story.toEntity()).toList();
     });
   }
