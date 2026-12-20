@@ -77,13 +77,15 @@ void main() {
     expect(await repository.getStoryDetail(testStory.id), Right(testStory));
   });
 
-  test('addStory should upload with the saved token', () async {
+  test('addStory should upload with the saved token and location', () async {
     when(
       mockRemote.addStory(
         token: token,
         description: 'Belajar Flutter',
         photoBytes: [1, 2, 3],
         fileName: 'photo.jpg',
+        lat: -6.9,
+        lon: 107.6,
       ),
     ).thenAnswer((_) async => 'success');
 
@@ -91,6 +93,8 @@ void main() {
       description: 'Belajar Flutter',
       photoBytes: [1, 2, 3],
       fileName: 'photo.jpg',
+      lat: -6.9,
+      lon: 107.6,
     );
 
     expect(result, const Right('success'));

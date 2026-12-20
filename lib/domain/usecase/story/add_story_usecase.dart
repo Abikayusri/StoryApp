@@ -11,11 +11,15 @@ class AddStoryUsecase {
     required String description,
     required List<int> photoBytes,
     required String fileName,
+    double? lat,
+    double? lon,
   }) {
     return repository.addStory(
       description: description,
       photoBytes: photoBytes,
       fileName: fileName,
+      lat: lat,
+      lon: lon,
     );
   }
 }

@@ -3,9 +3,9 @@ import 'package:flutter/gestures.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:story_app/common/result_state.dart';
 import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/provider/address_provider.dart';
+import 'package:story_app/presentation/widgets/address_tile.dart';
 
 class StoryMap extends StatelessWidget {
   final double lat;
@@ -15,8 +15,6 @@ class StoryMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final provider = context.watch<AddressProvider>();
     final position = LatLng(lat, lon);
 
     return Card(
@@ -32,7 +30,8 @@ class StoryMap extends StatelessWidget {
                 Marker(
                   markerId: const MarkerId('story'),
                   position: position,
-                  onTap: () => provider.fetchAddress(lat, lon),
+                  onTap: () =>
+                      context.read<AddressProvider>().fetchAddress(lat, lon),
                 ),
               },
               mapToolbarEnabled: false,
@@ -45,15 +44,7 @@ class StoryMap extends StatelessWidget {
               },
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.location_on_outlined),
-            title: Text(switch (provider.state) {
-              ResultInitial() => l10n.tapMarkerForAddress,
-              ResultLoading() => l10n.loadingAddress,
-              ResultLoaded(:final data) => data,
-              ResultError() => l10n.addressNotFound,
-            }),
-          ),
+          AddressTile(hint: AppLocalizations.of(context).tapMarkerForAddress),
         ],
       ),
     );

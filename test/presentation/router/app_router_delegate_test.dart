@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
@@ -11,6 +12,7 @@ import 'package:story_app/domain/entities/session.dart';
 import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/page/add_story_page.dart';
 import 'package:story_app/presentation/page/login_page.dart';
+import 'package:story_app/presentation/page/pick_location_page.dart';
 import 'package:story_app/presentation/page/register_page.dart';
 import 'package:story_app/presentation/page/splash_page.dart';
 import 'package:story_app/presentation/page/story_detail_page.dart';
@@ -40,6 +42,7 @@ void main() {
   late MockGetStoriesUsecase getStoriesUsecase;
   late MockGetStoryDetailByIdUsecase getStoryDetailUsecase;
   late MockAddStoryUsecase addStoryUsecase;
+  late MockGetAddressUsecase getAddressUsecase;
   late AuthProvider authProvider;
   late AppRouterDelegate delegate;
 
@@ -50,6 +53,7 @@ void main() {
     getStoriesUsecase = MockGetStoriesUsecase();
     getStoryDetailUsecase = MockGetStoryDetailByIdUsecase();
     addStoryUsecase = MockAddStoryUsecase();
+    getAddressUsecase = MockGetAddressUsecase();
 
     when(getStoriesUsecase.execute(page: 1, size: 10))
         .thenAnswer((_) async => Right(testStoryList));
@@ -65,7 +69,7 @@ void main() {
       () => AddStoryProvider(addStoryUsecase: addStoryUsecase),
     );
     locator.registerFactory(
-      () => AddressProvider(getAddressUsecase: MockGetAddressUsecase()),
+      () => AddressProvider(getAddressUsecase: getAddressUsecase),
     );
 
     authProvider = AuthProvider(
@@ -204,6 +208,45 @@ void main() {
       expect(await pressBack(tester), isFalse);
     },
   );
+
+  testWidgets('should bring the picked location back to the upload page', (
+    tester,
+  ) async {
+    when(getAddressUsecase.execute(-6.9, 107.6))
+        .thenAnswer((_) async => const Right('Bandung'));
+    await pumpApp(tester, session: testSession);
+    await tester.tap(find.byType(FloatingActionButton));
+    await settle(tester);
+    await tester.enterText(find.byType(TextFormField), 'Halo');
+
+    Future<void> openPicker(String label) async {
+      await tester.tap(find.text(label));
+      await settle(tester);
+      expect(find.byType(PickLocationPage), findsOneWidget);
+    }
+
+    await openPicker('Tambah lokasi (opsional)');
+    tester.widget<GoogleMap>(find.byType(GoogleMap)).onTap!(
+      const LatLng(-6.9, 107.6),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Pakai lokasi ini'));
+    await settle(tester);
+
+    expect(find.byType(PickLocationPage), findsNothing);
+    expect(find.text('-6.90000, 107.60000'), findsOneWidget);
+    expect(find.text('Halo'), findsOneWidget);
+
+    await openPicker('Lokasi ditambahkan');
+    expect(await pressBack(tester), isTrue);
+    expect(find.byType(PickLocationPage), findsNothing);
+    expect(find.text('-6.90000, 107.60000'), findsOneWidget);
+
+    expect(await pressBack(tester), isTrue);
+    await tester.tap(find.byType(FloatingActionButton));
+    await settle(tester);
+    expect(find.text('Tambah lokasi (opsional)'), findsOneWidget);
+  });
 
   testWidgets(
     'should not return to the list when back is pressed after logout',

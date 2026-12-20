@@ -25,6 +25,8 @@ void main() {
         description: description,
         photoBytes: photoBytes,
         fileName: fileName,
+        lat: -6.9,
+        lon: 107.6,
       ),
     ).thenAnswer((_) async => const Right('success'));
 
@@ -32,6 +34,8 @@ void main() {
       description: description,
       photoBytes: photoBytes,
       fileName: fileName,
+      lat: -6.9,
+      lon: 107.6,
     );
 
     expect(result, const Right('success'));

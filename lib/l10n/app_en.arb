@@ -36,6 +36,12 @@
   "tapMarkerForAddress": "Tap the marker to see the address",
   "loadingAddress": "Loading address…",
   "addressNotFound": "Address not found",
+  "addLocation": "Add location (optional)",
+  "locationAdded": "Location added",
+  "removeLocation": "Remove location",
+  "pickLocationTitle": "Pick a location",
+  "tapMapToPick": "Tap the map to pick a location",
+  "useThisLocation": "Use this location",
   "storyPhotoBy": "Photo by {name}",
   "@storyPhotoBy": {
     "placeholders": {

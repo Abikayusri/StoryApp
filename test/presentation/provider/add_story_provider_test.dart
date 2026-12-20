@@ -33,6 +33,8 @@ void main() {
         description: 'Belajar Flutter',
         photoBytes: [1, 2, 3],
         fileName: 'photo.jpg',
+        lat: -6.9,
+        lon: 107.6,
       ),
     ).thenAnswer((_) => answer());
   }
@@ -54,7 +56,7 @@ void main() {
     stubUpload(() async => const Right('success'));
     provider.setImage(image);
 
-    final future = provider.upload('Belajar Flutter');
+    final future = provider.upload('Belajar Flutter', lat: -6.9, lon: 107.6);
     expect(provider.isUploading, true);
     final error = await future;
 
@@ -69,7 +71,11 @@ void main() {
       stubUpload(() async => const Left(ConnectionFailure('No internet')));
       provider.setImage(image);
 
-      final error = await provider.upload('Belajar Flutter');
+      final error = await provider.upload(
+        'Belajar Flutter',
+        lat: -6.9,
+        lon: 107.6,
+      );
 
       expect(error, 'No internet');
       expect(provider.image, image);

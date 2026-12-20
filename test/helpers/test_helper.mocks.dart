@@ -200,11 +200,15 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
     required String? description,
     required List<int>? photoBytes,
     required String? fileName,
+    double? lat,
+    double? lon,
   }) => (super.noSuchMethod(
     Invocation.method(#addStory, [], {
       #description: description,
       #photoBytes: photoBytes,
       #fileName: fileName,
+      #lat: lat,
+      #lon: lon,
     }),
     returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
       _FakeEither_0<_i10.Failure, String>(
@@ -213,6 +217,8 @@ class MockStoryRepository extends _i1.Mock implements _i6.StoryRepository {
           #description: description,
           #photoBytes: photoBytes,
           #fileName: fileName,
+          #lat: lat,
+          #lon: lon,
         }),
       ),
     ),
@@ -334,12 +340,16 @@ class MockStoryRemoteDataSource extends _i1.Mock
     required String? description,
     required List<int>? photoBytes,
     required String? fileName,
+    double? lat,
+    double? lon,
   }) => (super.noSuchMethod(
     Invocation.method(#addStory, [], {
       #token: token,
       #description: description,
       #photoBytes: photoBytes,
       #fileName: fileName,
+      #lat: lat,
+      #lon: lon,
     }),
     returnValue: _i9.Future<String>.value(
       _i14.dummyValue<String>(
@@ -349,6 +359,8 @@ class MockStoryRemoteDataSource extends _i1.Mock
           #description: description,
           #photoBytes: photoBytes,
           #fileName: fileName,
+          #lat: lat,
+          #lon: lon,
         }),
       ),
     ),
@@ -541,11 +553,15 @@ class MockAddStoryUsecase extends _i1.Mock implements _i23.AddStoryUsecase {
     required String? description,
     required List<int>? photoBytes,
     required String? fileName,
+    double? lat,
+    double? lon,
   }) => (super.noSuchMethod(
     Invocation.method(#execute, [], {
       #description: description,
       #photoBytes: photoBytes,
       #fileName: fileName,
+      #lat: lat,
+      #lon: lon,
     }),
     returnValue: _i9.Future<_i2.Either<_i10.Failure, String>>.value(
       _FakeEither_0<_i10.Failure, String>(
@@ -554,6 +570,8 @@ class MockAddStoryUsecase extends _i1.Mock implements _i23.AddStoryUsecase {
           #description: description,
           #photoBytes: photoBytes,
           #fileName: fileName,
+          #lat: lat,
+          #lon: lon,
         }),
       ),
     ),

@@ -94,10 +94,32 @@ void main() {
         expect(request.url, Uri.parse('$baseUrl/stories'));
         expect(request.headers['Authorization'], 'Bearer $token');
         expect(request.fields['description'], 'Belajar Flutter');
+        expect(request.fields.keys, isNot(contains('lat')));
         expect(request.files.single.field, 'photo');
         expect(request.files.single.filename, 'photo.jpg');
       },
     );
+
+    test('should send the location when it is picked', () async {
+      when(mockHttpClient.send(any)).thenAnswer(
+        (_) async => streamed('{"error":false,"message":"success"}', 201),
+      );
+
+      await dataSource.addStory(
+        token: token,
+        description: 'Belajar Flutter',
+        photoBytes: [1, 2, 3],
+        fileName: 'photo.jpg',
+        lat: -6.9,
+        lon: 107.6,
+      );
+
+      final request =
+          verify(mockHttpClient.send(captureAny)).captured.single
+              as http.MultipartRequest;
+      expect(request.fields['lat'], '-6.9');
+      expect(request.fields['lon'], '107.6');
+    });
 
     test('should throw ServerException when the photo is too large', () async {
       when(mockHttpClient.send(any)).thenAnswer(

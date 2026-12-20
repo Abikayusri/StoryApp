@@ -1,9 +1,11 @@
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/di/injection.dart';
 import 'package:story_app/presentation/page/add_story_page.dart';
 import 'package:story_app/presentation/page/login_page.dart';
 import 'package:story_app/presentation/page/logout_dialog_page.dart';
+import 'package:story_app/presentation/page/pick_location_page.dart';
 import 'package:story_app/presentation/page/register_page.dart';
 import 'package:story_app/presentation/page/splash_page.dart';
 import 'package:story_app/presentation/page/story_detail_page.dart';
@@ -33,6 +35,8 @@ class AppRouterDelegate extends RouterDelegate<Object>
   bool _isRegister = false;
   String? _selectedStoryId;
   bool _isAddingStory = false;
+  bool _isPickingLocation = false;
+  LatLng? _pickedLocation;
   bool _isConfirmingLogout = false;
 
   void _onAuthChanged() {
@@ -41,7 +45,7 @@ class AppRouterDelegate extends RouterDelegate<Object>
     _isLoggedIn = authProvider.isLoggedIn;
     _isRegister = false;
     _selectedStoryId = null;
-    _isAddingStory = false;
+    _closeAddStory();
     _isConfirmingLogout = false;
     notifyListeners();
   }
@@ -126,10 +130,34 @@ class AppRouterDelegate extends RouterDelegate<Object>
         child: ChangeNotifierProvider(
           create: (_) => locator<AddStoryProvider>(),
           child: AddStoryPage(
+            location: _pickedLocation,
+            onPickLocation: () {
+              _isPickingLocation = true;
+              notifyListeners();
+            },
+            onRemoveLocation: () {
+              _pickedLocation = null;
+              notifyListeners();
+            },
             onUploaded: () {
-              _isAddingStory = false;
+              _closeAddStory();
               notifyListeners();
               storyListProvider.fetchStories();
+            },
+          ),
+        ),
+      ),
+    if (_isPickingLocation)
+      MaterialPage(
+        key: const ValueKey('pick-location'),
+        child: ChangeNotifierProvider(
+          create: (_) => locator<AddressProvider>(),
+          child: PickLocationPage(
+            initialLocation: _pickedLocation,
+            onPicked: (location) {
+              _pickedLocation = location;
+              _isPickingLocation = false;
+              notifyListeners();
             },
           ),
         ),
@@ -150,13 +178,21 @@ class AppRouterDelegate extends RouterDelegate<Object>
     notifyListeners();
   }
 
+  void _closeAddStory() {
+    _isAddingStory = false;
+    _isPickingLocation = false;
+    _pickedLocation = null;
+  }
+
   // Runs for back gestures and for pages dropped by a rebuild; only the first changes state.
   void _onDidRemovePage(Page<Object?> page) {
     final key = page.key;
     if (key == const ValueKey('register') && _isRegister) {
       _isRegister = false;
+    } else if (key == const ValueKey('pick-location') && _isPickingLocation) {
+      _isPickingLocation = false;
     } else if (key == const ValueKey('add-story') && _isAddingStory) {
-      _isAddingStory = false;
+      _closeAddStory();
     } else if (key == const ValueKey('logout') && _isConfirmingLogout) {
       _isConfirmingLogout = false;
     } else if (key == ValueKey('story-$_selectedStoryId')) {

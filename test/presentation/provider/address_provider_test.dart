@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -40,5 +42,29 @@ void main() {
       ResultState<String>.loading(),
       ResultState<String>.error('Not found'),
     ]);
+  });
+
+  test('should keep the newest address when an older one is late', () async {
+    final slow = Completer<Either<Failure, String>>();
+    when(usecase.execute(1, 1)).thenAnswer((_) => slow.future);
+    when(usecase.execute(2, 2)).thenAnswer((_) async => const Right('Baru'));
+
+    final older = provider.fetchAddress(1, 1);
+    await provider.fetchAddress(2, 2);
+    slow.complete(const Right('Lama'));
+    await older;
+
+    expect(provider.state, const ResultState<String>.loaded('Baru'));
+  });
+
+  test('should ignore an address that arrives after dispose', () async {
+    final slow = Completer<Either<Failure, String>>();
+    when(usecase.execute(1, 1)).thenAnswer((_) => slow.future);
+
+    final request = provider.fetchAddress(1, 1);
+    provider.dispose();
+    slow.complete(const Right('Lama'));
+
+    await expectLater(request, completes);
   });
 }

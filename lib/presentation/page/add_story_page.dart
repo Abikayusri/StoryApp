@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -7,9 +8,18 @@ import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/provider/add_story_provider.dart';
 
 class AddStoryPage extends StatefulWidget {
+  final LatLng? location;
+  final VoidCallback onPickLocation;
+  final VoidCallback onRemoveLocation;
   final VoidCallback onUploaded;
 
-  const AddStoryPage({super.key, required this.onUploaded});
+  const AddStoryPage({
+    super.key,
+    required this.location,
+    required this.onPickLocation,
+    required this.onRemoveLocation,
+    required this.onUploaded,
+  });
 
   @override
   State<AddStoryPage> createState() => _AddStoryPageState();
@@ -43,7 +53,11 @@ class _AddStoryPageState extends State<AddStoryPage> {
     }
     if (!_formKey.currentState!.validate()) return;
 
-    final error = await provider.upload(_descriptionController.text.trim());
+    final error = await provider.upload(
+      _descriptionController.text.trim(),
+      lat: widget.location?.latitude,
+      lon: widget.location?.longitude,
+    );
     if (!mounted) return;
 
     messenger.showSnackBar(
@@ -57,6 +71,7 @@ class _AddStoryPageState extends State<AddStoryPage> {
     final l10n = AppLocalizations.of(context);
     final provider = context.watch<AddStoryProvider>();
     final image = provider.image;
+    final location = widget.location;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.addStoryTitle)),
@@ -125,6 +140,34 @@ class _AddStoryPageState extends State<AddStoryPage> {
                   validator: (value) => (value == null || value.trim().isEmpty)
                       ? l10n.fieldRequired
                       : null,
+                ),
+                const SizedBox(height: 16),
+                Card.outlined(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    enabled: !provider.isUploading,
+                    onTap: widget.onPickLocation,
+                    leading: const Icon(Icons.add_location_alt_outlined),
+                    title: Text(
+                      location == null ? l10n.addLocation : l10n.locationAdded,
+                    ),
+                    subtitle: location == null
+                        ? null
+                        : Text(
+                            '${location.latitude.toStringAsFixed(5)}, '
+                            '${location.longitude.toStringAsFixed(5)}',
+                          ),
+                    trailing: location == null
+                        ? const Icon(Icons.chevron_right)
+                        : IconButton(
+                            tooltip: l10n.removeLocation,
+                            onPressed: provider.isUploading
+                                ? null
+                                : widget.onRemoveLocation,
+                            icon: const Icon(Icons.close),
+                          ),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(

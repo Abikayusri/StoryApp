@@ -317,6 +317,42 @@ abstract class AppLocalizations {
   /// **'Address not found'**
   String get addressNotFound;
 
+  /// No description provided for @addLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location (optional)'**
+  String get addLocation;
+
+  /// No description provided for @locationAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location added'**
+  String get locationAdded;
+
+  /// No description provided for @removeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get removeLocation;
+
+  /// No description provided for @pickLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a location'**
+  String get pickLocationTitle;
+
+  /// No description provided for @tapMapToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to pick a location'**
+  String get tapMapToPick;
+
+  /// No description provided for @useThisLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this location'**
+  String get useThisLocation;
+
   /// No description provided for @storyPhotoBy.
   ///
   /// In en, this message translates to:

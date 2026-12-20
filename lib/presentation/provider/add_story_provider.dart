@@ -19,7 +19,7 @@ class AddStoryProvider extends ChangeNotifier {
   }
 
   // Returns the error message, or null when the story is uploaded.
-  Future<String?> upload(String description) async {
+  Future<String?> upload(String description, {double? lat, double? lon}) async {
     final image = _image;
     if (image == null) return null;
 
@@ -30,6 +30,8 @@ class AddStoryProvider extends ChangeNotifier {
       description: description,
       photoBytes: await image.readAsBytes(),
       fileName: image.name,
+      lat: lat,
+      lon: lon,
     );
     _isUploading = false;
     notifyListeners();

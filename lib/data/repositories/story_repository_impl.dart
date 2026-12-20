@@ -47,6 +47,8 @@ class StoryRepositoryImpl implements StoryRepository {
     required String description,
     required List<int> photoBytes,
     required String fileName,
+    double? lat,
+    double? lon,
   }) {
     return _withToken((token) async {
       // Decoding a full-size photo is slow, so keep it off the UI thread.
@@ -56,6 +58,8 @@ class StoryRepositoryImpl implements StoryRepository {
         description: description,
         photoBytes: compressed,
         fileName: fileName,
+        lat: lat,
+        lon: lon,
       );
     });
   }

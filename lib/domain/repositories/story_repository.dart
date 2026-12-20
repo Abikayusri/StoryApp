@@ -14,5 +14,7 @@ abstract class StoryRepository {
     required String description,
     required List<int> photoBytes,
     required String fileName,
+    double? lat,
+    double? lon,
   });
 }

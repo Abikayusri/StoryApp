@@ -36,5 +36,11 @@
   "tapMarkerForAddress": "Tekan marker untuk melihat alamat",
   "loadingAddress": "Memuat alamat…",
   "addressNotFound": "Alamat tidak ditemukan",
+  "addLocation": "Tambah lokasi (opsional)",
+  "locationAdded": "Lokasi ditambahkan",
+  "removeLocation": "Hapus lokasi",
+  "pickLocationTitle": "Pilih lokasi",
+  "tapMapToPick": "Tekan peta untuk memilih lokasi",
+  "useThisLocation": "Pakai lokasi ini",
   "storyPhotoBy": "Foto oleh {name}"
 }

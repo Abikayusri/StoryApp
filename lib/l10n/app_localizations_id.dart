@@ -121,6 +121,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get addressNotFound => 'Alamat tidak ditemukan';
 
   @override
+  String get addLocation => 'Tambah lokasi (opsional)';
+
+  @override
+  String get locationAdded => 'Lokasi ditambahkan';
+
+  @override
+  String get removeLocation => 'Hapus lokasi';
+
+  @override
+  String get pickLocationTitle => 'Pilih lokasi';
+
+  @override
+  String get tapMapToPick => 'Tekan peta untuk memilih lokasi';
+
+  @override
+  String get useThisLocation => 'Pakai lokasi ini';
+
+  @override
   String storyPhotoBy(String name) {
     return 'Foto oleh $name';
   }

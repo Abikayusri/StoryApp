@@ -121,6 +121,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addressNotFound => 'Address not found';
 
   @override
+  String get addLocation => 'Add location (optional)';
+
+  @override
+  String get locationAdded => 'Location added';
+
+  @override
+  String get removeLocation => 'Remove location';
+
+  @override
+  String get pickLocationTitle => 'Pick a location';
+
+  @override
+  String get tapMapToPick => 'Tap the map to pick a location';
+
+  @override
+  String get useThisLocation => 'Use this location';
+
+  @override
   String storyPhotoBy(String name) {
     return 'Photo by $name';
   }
