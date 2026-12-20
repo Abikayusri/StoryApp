@@ -46,6 +46,15 @@ void main() {
   late AuthProvider authProvider;
   late AppRouterDelegate delegate;
 
+  AppRouterDelegate createDelegate({bool canPickLocation = true}) =>
+      AppRouterDelegate(
+        authProvider: authProvider,
+        storyListProvider: StoryListProvider(
+          getStoriesUsecase: getStoriesUsecase,
+        ),
+        canPickLocation: canPickLocation,
+      );
+
   setUp(() {
     getSessionUsecase = MockGetSessionUsecase();
     loginUsecase = MockLoginUsecase();
@@ -78,12 +87,7 @@ void main() {
       getSessionUsecase: getSessionUsecase,
       logoutUsecase: logoutUsecase,
     );
-    delegate = AppRouterDelegate(
-      authProvider: authProvider,
-      storyListProvider: StoryListProvider(
-        getStoriesUsecase: getStoriesUsecase,
-      ),
-    );
+    delegate = createDelegate();
   });
 
   tearDown(() async {
@@ -246,6 +250,20 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester);
     expect(find.text('Tambah lokasi (opsional)'), findsOneWidget);
+  });
+
+  testWidgets('should not offer a location in the free version', (
+    tester,
+  ) async {
+    delegate.dispose();
+    delegate = createDelegate(canPickLocation: false);
+    await pumpApp(tester, session: testSession);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await settle(tester);
+
+    expect(find.byType(AddStoryPage), findsOneWidget);
+    expect(find.text('Tambah lokasi (opsional)'), findsNothing);
   });
 
   testWidgets(

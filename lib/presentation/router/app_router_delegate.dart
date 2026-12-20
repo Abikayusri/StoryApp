@@ -20,10 +20,12 @@ class AppRouterDelegate extends RouterDelegate<Object>
     with ChangeNotifier, PopNavigatorRouterDelegateMixin<Object> {
   final AuthProvider authProvider;
   final StoryListProvider storyListProvider;
+  final bool canPickLocation;
 
   AppRouterDelegate({
     required this.authProvider,
     required this.storyListProvider,
+    required this.canPickLocation,
   }) : _isLoggedIn = authProvider.isLoggedIn {
     authProvider.addListener(_onAuthChanged);
   }
@@ -131,10 +133,7 @@ class AppRouterDelegate extends RouterDelegate<Object>
           create: (_) => locator<AddStoryProvider>(),
           child: AddStoryPage(
             location: _pickedLocation,
-            onPickLocation: () {
-              _isPickingLocation = true;
-              notifyListeners();
-            },
+            onPickLocation: canPickLocation ? _openLocationPicker : null,
             onRemoveLocation: () {
               _pickedLocation = null;
               notifyListeners();
@@ -175,6 +174,11 @@ class AppRouterDelegate extends RouterDelegate<Object>
 
   void _closeRegister() {
     _isRegister = false;
+    notifyListeners();
+  }
+
+  void _openLocationPicker() {
+    _isPickingLocation = true;
     notifyListeners();
   }
 

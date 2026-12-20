@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/di/injection.dart' as di;
@@ -33,6 +34,7 @@ class _StoryAppState extends State<StoryApp> {
     _routerDelegate = AppRouterDelegate(
       authProvider: _authProvider,
       storyListProvider: _storyListProvider,
+      canPickLocation: appFlavor != 'free',
     );
   }
 

@@ -9,7 +9,8 @@ import 'package:story_app/presentation/provider/add_story_provider.dart';
 
 class AddStoryPage extends StatefulWidget {
   final LatLng? location;
-  final VoidCallback onPickLocation;
+  // Null hides the location card, as in the free version.
+  final VoidCallback? onPickLocation;
   final VoidCallback onRemoveLocation;
   final VoidCallback onUploaded;
 
@@ -141,34 +142,38 @@ class _AddStoryPageState extends State<AddStoryPage> {
                       ? l10n.fieldRequired
                       : null,
                 ),
-                const SizedBox(height: 16),
-                Card.outlined(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    enabled: !provider.isUploading,
-                    onTap: widget.onPickLocation,
-                    leading: const Icon(Icons.add_location_alt_outlined),
-                    title: Text(
-                      location == null ? l10n.addLocation : l10n.locationAdded,
+                if (widget.onPickLocation != null) ...[
+                  const SizedBox(height: 16),
+                  Card.outlined(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      enabled: !provider.isUploading,
+                      onTap: widget.onPickLocation,
+                      leading: const Icon(Icons.add_location_alt_outlined),
+                      title: Text(
+                        location == null
+                            ? l10n.addLocation
+                            : l10n.locationAdded,
+                      ),
+                      subtitle: location == null
+                          ? null
+                          : Text(
+                              '${location.latitude.toStringAsFixed(5)}, '
+                              '${location.longitude.toStringAsFixed(5)}',
+                            ),
+                      trailing: location == null
+                          ? const Icon(Icons.chevron_right)
+                          : IconButton(
+                              tooltip: l10n.removeLocation,
+                              onPressed: provider.isUploading
+                                  ? null
+                                  : widget.onRemoveLocation,
+                              icon: const Icon(Icons.close),
+                            ),
                     ),
-                    subtitle: location == null
-                        ? null
-                        : Text(
-                            '${location.latitude.toStringAsFixed(5)}, '
-                            '${location.longitude.toStringAsFixed(5)}',
-                          ),
-                    trailing: location == null
-                        ? const Icon(Icons.chevron_right)
-                        : IconButton(
-                            tooltip: l10n.removeLocation,
-                            onPressed: provider.isUploading
-                                ? null
-                                : widget.onRemoveLocation,
-                            icon: const Icon(Icons.close),
-                          ),
                   ),
-                ),
+                ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: provider.isUploading ? null : _upload,
