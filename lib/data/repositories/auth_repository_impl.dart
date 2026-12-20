@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dartz/dartz.dart';
 import 'package:story_app/common/exception.dart';
 import 'package:story_app/common/failure.dart';
@@ -32,7 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(message);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
-    } on SocketException {
+    } on Exception {
       return const Left(ConnectionFailure('Failed to connect to the network'));
     }
   }
@@ -51,7 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return Right(session.toEntity());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
-    } on SocketException {
+    } on Exception {
       return const Left(ConnectionFailure('Failed to connect to the network'));
     }
   }

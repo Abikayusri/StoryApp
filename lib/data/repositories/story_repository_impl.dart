@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:isolate';
 
 import 'package:dartz/dartz.dart';
@@ -76,7 +75,7 @@ class StoryRepositoryImpl implements StoryRepository {
       return Right(await request(session.token));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
-    } on SocketException {
+    } on Exception {
       return const Left(ConnectionFailure('Failed to connect to the network'));
     }
   }

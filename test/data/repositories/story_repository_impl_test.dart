@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:mockito/mockito.dart';
 import 'package:story_app/common/exception.dart';
 import 'package:story_app/common/failure.dart';
@@ -62,6 +63,16 @@ void main() {
     test('should return ConnectionFailure when offline', () async {
       when(mockRemote.getStories(token, page: 2, size: 10))
           .thenThrow(const SocketException('offline'));
+
+      expect(
+        await repository.getStories(page: 2, size: 10),
+        const Left(ConnectionFailure('Failed to connect to the network')),
+      );
+    });
+
+    test('should return ConnectionFailure when the connection drops', () async {
+      when(mockRemote.getStories(token, page: 2, size: 10))
+          .thenThrow(http.ClientException('Connection closed'));
 
       expect(
         await repository.getStories(page: 2, size: 10),

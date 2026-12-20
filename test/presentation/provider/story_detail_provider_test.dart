@@ -40,4 +40,15 @@ void main() {
     expect(states, [ResultLoading<Story>, ResultError<Story>]);
     expect((provider.state as ResultError<Story>).message, 'Story not found');
   });
+
+  test('should ignore the answer when the page was closed', () async {
+    when(mockGetDetail.execute(testStory.id))
+        .thenAnswer((_) async => Right(testStory));
+
+    final future = provider.fetchStory(testStory.id);
+    provider.dispose();
+
+    await expectLater(future, completes);
+    expect(states, [ResultLoading<Story>]);
+  });
 }

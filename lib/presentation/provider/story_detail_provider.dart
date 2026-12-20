@@ -11,15 +11,25 @@ class StoryDetailProvider extends ChangeNotifier {
   ResultState<Story> _state = const ResultInitial();
   ResultState<Story> get state => _state;
 
+  bool _isDisposed = false;
+
   Future<void> fetchStory(String id) async {
     _state = const ResultLoading();
     notifyListeners();
 
     final result = await getStoryDetailByIdUsecase.execute(id);
+    if (_isDisposed) return;
+
     _state = result.fold(
       (failure) => ResultError(failure.message),
       (story) => ResultLoaded(story),
     );
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }

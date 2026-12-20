@@ -82,4 +82,14 @@ void main() {
       expect(provider.isUploading, false);
     },
   );
+
+  test('upload should finish quietly when the page was closed', () async {
+    stubUpload(() async => const Right('success'));
+    provider.setImage(image);
+
+    final future = provider.upload('Belajar Flutter', lat: -6.9, lon: 107.6);
+    provider.dispose();
+
+    expect(await future, isNull);
+  });
 }

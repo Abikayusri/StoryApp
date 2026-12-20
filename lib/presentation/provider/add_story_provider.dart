@@ -13,6 +13,8 @@ class AddStoryProvider extends ChangeNotifier {
   bool _isUploading = false;
   bool get isUploading => _isUploading;
 
+  bool _isDisposed = false;
+
   void setImage(XFile? image) {
     _image = image;
     notifyListeners();
@@ -34,18 +36,15 @@ class AddStoryProvider extends ChangeNotifier {
       lon: lon,
     );
     _isUploading = false;
-    notifyListeners();
+    if (result.isRight()) _image = null;
+    if (!_isDisposed) notifyListeners();
 
-    return result.fold(
-      (failure) {
-        notifyListeners();
-        return failure.message;
-      },
-      (_) {
-        _image = null;
-        notifyListeners();
-        return null;
-      },
-    );
+    return result.fold((failure) => failure.message, (_) => null);
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
   }
 }
