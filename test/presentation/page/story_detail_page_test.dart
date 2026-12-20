@@ -30,9 +30,8 @@ void main() {
   }
 
   testWidgets('should show the name, description and date', (tester) async {
-    when(
-      usecase.execute(testStory.id),
-    ).thenAnswer((_) async => Right(testStory));
+    when(usecase.execute(testStory.id))
+        .thenAnswer((_) async => Right(testStory));
     await pumpPage(tester);
 
     expect(find.text('Dimas'), findsOneWidget);
@@ -41,9 +40,8 @@ void main() {
   });
 
   testWidgets('should show the error with a retry button', (tester) async {
-    when(
-      usecase.execute(testStory.id),
-    ).thenAnswer((_) async => const Left(ServerFailure('Story not found')));
+    when(usecase.execute(testStory.id))
+        .thenAnswer((_) async => const Left(ServerFailure('Story not found')));
     await pumpPage(tester);
 
     expect(find.text('Story not found'), findsOneWidget);

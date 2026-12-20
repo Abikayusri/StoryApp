@@ -1,17 +1,19 @@
-# story_app
+# Dicoding Story
 
-A new Flutter project.
+A Flutter app for sharing learning moments, backed by the
+[Story API](https://story-api.dicoding.dev/v1/).
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Register, log in and log out, with the session kept in preferences
+- Story list and story detail
+- Add a story from the gallery or camera
+- English and Indonesian, switchable inside the app
+- Declarative navigation with `RouterDelegate`
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```

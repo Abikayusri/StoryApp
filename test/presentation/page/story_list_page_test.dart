@@ -5,7 +5,6 @@ import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/common/failure.dart';
 import 'package:story_app/presentation/page/story_list_page.dart';
-import 'package:story_app/presentation/provider/auth_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 
 import '../../dummy_data/dummy_objects.dart';
@@ -14,14 +13,12 @@ import '../../helpers/test_helper.mocks.dart';
 
 void main() {
   late MockGetStoriesUsecase getStoriesUsecase;
-  late MockLogoutUsecase logoutUsecase;
   late List<String> tappedIds;
   late int addCalls;
   late int logoutCalls;
 
   setUp(() {
     getStoriesUsecase = MockGetStoriesUsecase();
-    logoutUsecase = MockLogoutUsecase();
     tappedIds = [];
     addCalls = 0;
     logoutCalls = 0;
@@ -30,21 +27,8 @@ void main() {
   Future<void> pumpPage(WidgetTester tester) async {
     usePhoneViewport(tester);
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (_) =>
-                StoryListProvider(getStoriesUsecase: getStoriesUsecase),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => AuthProvider(
-              loginUsecase: MockLoginUsecase(),
-              registerUsecase: MockRegisterUsecase(),
-              getSessionUsecase: MockGetSessionUsecase(),
-              logoutUsecase: logoutUsecase,
-            ),
-          ),
-        ],
+      ChangeNotifierProvider(
+        create: (_) => StoryListProvider(getStoriesUsecase: getStoriesUsecase),
         child: testApp(
           StoryListPage(
             onTapStory: tappedIds.add,
@@ -61,9 +45,8 @@ void main() {
   testWidgets('should show the stories and open the tapped one', (
     tester,
   ) async {
-    when(
-      getStoriesUsecase.execute(),
-    ).thenAnswer((_) async => Right(testStoryList));
+    when(getStoriesUsecase.execute())
+        .thenAnswer((_) async => Right(testStoryList));
     await pumpPage(tester);
 
     expect(find.text('Dimas'), findsOneWidget);
@@ -84,9 +67,8 @@ void main() {
   testWidgets('should refetch when retry is tapped after an error', (
     tester,
   ) async {
-    when(
-      getStoriesUsecase.execute(),
-    ).thenAnswer((_) async => const Left(ConnectionFailure('No internet')));
+    when(getStoriesUsecase.execute())
+        .thenAnswer((_) async => const Left(ConnectionFailure('No internet')));
     await pumpPage(tester);
 
     expect(find.text('No internet'), findsOneWidget);
@@ -105,23 +87,14 @@ void main() {
     expect(addCalls, 1);
   });
 
-  testWidgets('should log out only after confirming', (tester) async {
+  testWidgets('should call onLogout when the logout icon is tapped', (
+    tester,
+  ) async {
     when(getStoriesUsecase.execute()).thenAnswer((_) async => const Right([]));
-    when(logoutUsecase.execute()).thenAnswer((_) async {});
     await pumpPage(tester);
 
     await tester.tap(find.byTooltip('Keluar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Batal'));
-    await tester.pumpAndSettle();
-    expect(logoutCalls, 0);
 
-    await tester.tap(find.byTooltip('Keluar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
-    await tester.pumpAndSettle();
-
-    verify(logoutUsecase.execute()).called(1);
     expect(logoutCalls, 1);
   });
 }

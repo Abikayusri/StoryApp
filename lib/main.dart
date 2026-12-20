@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:story_app/di/injection.dart' as di;
 import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/provider/auth_provider.dart';
+import 'package:story_app/presentation/provider/locale_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 import 'package:story_app/presentation/router/app_router_delegate.dart';
 
@@ -49,18 +50,22 @@ class _StoryAppState extends State<StoryApp> {
       providers: [
         ChangeNotifierProvider.value(value: _authProvider),
         ChangeNotifierProvider.value(value: _storyListProvider),
+        ChangeNotifierProvider(create: (_) => di.locator<LocaleProvider>()),
       ],
-      child: MaterialApp.router(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      child: Consumer<LocaleProvider>(
+        builder: (_, localeProvider, _) => MaterialApp.router(
+          locale: localeProvider.locale,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+          ),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerDelegate: _routerDelegate,
         ),
-        localizationsDelegates: [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerDelegate: _routerDelegate,
       ),
     );
   }

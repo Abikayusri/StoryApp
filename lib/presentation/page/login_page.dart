@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/l10n/app_localizations.dart';
 import 'package:story_app/presentation/provider/auth_provider.dart';
+import 'package:story_app/presentation/widgets/language_button.dart';
 import 'package:story_app/presentation/widgets/password_field.dart';
 
 class LoginPage extends StatefulWidget {
-  final VoidCallback onLogin;
   final VoidCallback onRegister;
 
-  const LoginPage({super.key, required this.onLogin, required this.onRegister});
+  const LoginPage({super.key, required this.onRegister});
 
   @override
   State<StatefulWidget> createState() => _LoginPageState();
@@ -34,14 +34,9 @@ class _LoginPageState extends State<LoginPage> {
       password: _passwordController.text,
     );
 
-    if (!mounted) return;
+    if (error == null || !mounted) return;
 
-    if (error == null) {
-      widget.onLogin();
-    } else {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
-    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
 
   @override
@@ -50,7 +45,10 @@ class _LoginPageState extends State<LoginPage> {
     final isLoading = context.watch<AuthProvider>().isLoading;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.loginTitle)),
+      appBar: AppBar(
+        title: Text(l10n.loginTitle),
+        actions: const [LanguageButton()],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

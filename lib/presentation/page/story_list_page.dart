@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:story_app/common/result_state.dart';
 import 'package:story_app/l10n/app_localizations.dart';
-import 'package:story_app/presentation/provider/auth_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 import 'package:story_app/presentation/widgets/error_view.dart';
+import 'package:story_app/presentation/widgets/language_button.dart';
 import 'package:story_app/presentation/widgets/story_card.dart';
 
 class StoryListPage extends StatefulWidget {
@@ -32,30 +32,6 @@ class _StoryListPageState extends State<StoryListPage> {
     });
   }
 
-  Future<void> _confirmLogout() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.logoutConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.logout),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    await context.read<AuthProvider>().signOut();
-    widget.onLogout();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -65,10 +41,11 @@ class _StoryListPageState extends State<StoryListPage> {
       appBar: AppBar(
         title: Text(l10n.storiesTitle),
         actions: [
+          const LanguageButton(),
           IconButton(
             tooltip: l10n.logout,
             icon: const Icon(Icons.logout),
-            onPressed: _confirmLogout,
+            onPressed: widget.onLogout,
           ),
         ],
       ),

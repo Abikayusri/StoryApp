@@ -13,6 +13,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'Dicoding Story';
 
   @override
+  String get languageName => 'Bahasa Indonesia';
+
+  @override
+  String get changeLanguage => 'Ganti bahasa';
+
+  @override
   String get loginTitle => 'Masuk';
 
   @override

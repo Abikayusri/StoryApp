@@ -33,7 +33,10 @@ void main() {
     ),
   );
 
-  Future<void> fillForm(WidgetTester tester, {String password = 'password123'}) async {
+  Future<void> fillForm(
+    WidgetTester tester, {
+    String password = 'password123',
+  }) async {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Dimas');
     await tester.enterText(fields.at(1), 'user@mail.com');

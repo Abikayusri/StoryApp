@@ -1,6 +1,7 @@
 import 'package:story_app/di/injection.dart';
 import 'package:story_app/presentation/provider/add_story_provider.dart';
 import 'package:story_app/presentation/provider/auth_provider.dart';
+import 'package:story_app/presentation/provider/locale_provider.dart';
 import 'package:story_app/presentation/provider/story_detail_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 
@@ -20,4 +21,5 @@ void initProviderInjection() {
     () => StoryDetailProvider(getStoryDetailByIdUsecase: locator()),
   );
   locator.registerFactory(() => AddStoryProvider(addStoryUsecase: locator()));
+  locator.registerFactory(() => LocaleProvider(preferences: locator()));
 }

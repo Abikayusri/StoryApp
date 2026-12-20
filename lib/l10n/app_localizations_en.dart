@@ -13,6 +13,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Dicoding Story';
 
   @override
+  String get languageName => 'English';
+
+  @override
+  String get changeLanguage => 'Change language';
+
+  @override
   String get loginTitle => 'Log in';
 
   @override

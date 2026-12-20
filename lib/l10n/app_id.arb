@@ -1,5 +1,7 @@
 {
   "appTitle": "Dicoding Story",
+  "languageName": "Bahasa Indonesia",
+  "changeLanguage": "Ganti bahasa",
   "loginTitle": "Masuk",
   "registerTitle": "Buat akun",
   "nameLabel": "Nama",

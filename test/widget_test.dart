@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:story_app/di/injection.dart' as di;
 import 'package:story_app/main.dart';
@@ -18,5 +19,29 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('should switch the language and keep it after a restart', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('en')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    await di.init();
+
+    await tester.pumpWidget(const StoryApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Log in'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Change language'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const StoryApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk'), findsWidgets);
   });
 }

@@ -101,6 +101,18 @@ abstract class AppLocalizations {
   /// **'Dicoding Story'**
   String get appTitle;
 
+  /// No description provided for @languageName.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageName;
+
+  /// No description provided for @changeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get changeLanguage;
+
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:

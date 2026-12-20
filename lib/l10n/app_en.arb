@@ -1,5 +1,7 @@
 {
   "appTitle": "Dicoding Story",
+  "languageName": "English",
+  "changeLanguage": "Change language",
   "loginTitle": "Log in",
   "registerTitle": "Create account",
   "nameLabel": "Name",

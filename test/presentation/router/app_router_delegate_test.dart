@@ -50,16 +50,19 @@ void main() {
     getStoryDetailUsecase = MockGetStoryDetailByIdUsecase();
     addStoryUsecase = MockAddStoryUsecase();
 
-    when(getStoriesUsecase.execute()).thenAnswer((_) async => Right(testStoryList));
-    when(
-      getStoryDetailUsecase.execute(testStory.id),
-    ).thenAnswer((_) async => Right(testStory));
+    when(getStoriesUsecase.execute())
+        .thenAnswer((_) async => Right(testStoryList));
+    when(getStoryDetailUsecase.execute(testStory.id))
+        .thenAnswer((_) async => Right(testStory));
     when(logoutUsecase.execute()).thenAnswer((_) async {});
 
     locator.registerFactory(
-      () => StoryDetailProvider(getStoryDetailByIdUsecase: getStoryDetailUsecase),
+      () =>
+          StoryDetailProvider(getStoryDetailByIdUsecase: getStoryDetailUsecase),
     );
-    locator.registerFactory(() => AddStoryProvider(addStoryUsecase: addStoryUsecase));
+    locator.registerFactory(
+      () => AddStoryProvider(addStoryUsecase: addStoryUsecase),
+    );
 
     authProvider = AuthProvider(
       loginUsecase: loginUsecase,
@@ -69,7 +72,9 @@ void main() {
     );
     delegate = AppRouterDelegate(
       authProvider: authProvider,
-      storyListProvider: StoryListProvider(getStoriesUsecase: getStoriesUsecase),
+      storyListProvider: StoryListProvider(
+        getStoriesUsecase: getStoriesUsecase,
+      ),
     );
   });
 
@@ -109,7 +114,9 @@ void main() {
     return handled;
   }
 
-  testWidgets('should show login when there is no saved session', (tester) async {
+  testWidgets('should show login when there is no saved session', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     expect(find.byType(LoginPage), findsOneWidget);
@@ -130,9 +137,8 @@ void main() {
   testWidgets('should not return to login when back is pressed after login', (
     tester,
   ) async {
-    when(
-      loginUsecase.execute(email: 'user@mail.com', password: 'password123'),
-    ).thenAnswer((_) async => const Right(testSession));
+    when(loginUsecase.execute(email: 'user@mail.com', password: 'password123'))
+        .thenAnswer((_) async => const Right(testSession));
     await pumpApp(tester);
 
     await tester.enterText(find.byType(TextFormField).at(0), 'user@mail.com');
@@ -158,58 +164,103 @@ void main() {
     expect(find.byType(StoryListPage), findsOneWidget);
   });
 
-  testWidgets('should leave the upload page and refresh the list after upload', (
+  testWidgets(
+    'should leave the upload page and refresh the list after upload',
+    (tester) async {
+      final photo = File('${Directory.systemTemp.path}/router_test.jpg')
+        ..writeAsBytesSync([1, 2, 3]);
+      addTearDown(() => photo.existsSync() ? photo.deleteSync() : null);
+      when(
+        addStoryUsecase.execute(
+          description: 'Halo',
+          photoBytes: anyNamed('photoBytes'),
+          fileName: anyNamed('fileName'),
+        ),
+      ).thenAnswer((_) async => const Right('Story created successfully'));
+      await pumpApp(tester, session: testSession);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await settle(tester);
+      expect(find.byType(AddStoryPage), findsOneWidget);
+
+      tester
+          .element(find.byType(AddStoryPage))
+          .read<AddStoryProvider>()
+          .setImage(XFile(photo.path));
+      await tester.enterText(find.byType(TextFormField), 'Halo');
+      await tester.runAsync(() async {
+        await tester.tap(find.byType(FilledButton));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await settle(tester);
+
+      expect(find.byType(AddStoryPage), findsNothing);
+      expect(find.byType(StoryListPage), findsOneWidget);
+      verify(getStoriesUsecase.execute()).called(2);
+      expect(await pressBack(tester), isFalse);
+    },
+  );
+
+  testWidgets(
+    'should not return to the list when back is pressed after logout',
+    (tester) async {
+      await pumpApp(tester, session: testSession);
+
+      await tester.tap(find.text('Dimas'));
+      await settle(tester);
+      await pressBack(tester);
+
+      await tester.tap(find.byTooltip('Keluar'));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+      await settle(tester);
+
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(await pressBack(tester), isFalse);
+      expect(find.byType(StoryListPage), findsNothing);
+    },
+  );
+
+  testWidgets('should stay logged in when the logout dialog is dismissed', (
     tester,
   ) async {
-    final photo = File('${Directory.systemTemp.path}/router_test.jpg')
-      ..writeAsBytesSync([1, 2, 3]);
-    addTearDown(() => photo.existsSync() ? photo.deleteSync() : null);
-    when(
-      addStoryUsecase.execute(
-        description: 'Halo',
-        photoBytes: anyNamed('photoBytes'),
-        fileName: anyNamed('fileName'),
-      ),
-    ).thenAnswer((_) async => const Right('Story created successfully'));
     await pumpApp(tester, session: testSession);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await settle(tester);
-    expect(find.byType(AddStoryPage), findsOneWidget);
+    Future<void> openDialog() async {
+      await tester.tap(find.byTooltip('Keluar'));
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    }
 
-    tester
-        .element(find.byType(AddStoryPage))
-        .read<AddStoryProvider>()
-        .setImage(XFile(photo.path));
-    await tester.enterText(find.byType(TextFormField), 'Halo');
-    await tester.runAsync(() async {
-      await tester.tap(find.byType(FilledButton));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
+    await openDialog();
+    await tester.tap(find.text('Batal'));
     await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
 
-    expect(find.byType(AddStoryPage), findsNothing);
+    await openDialog();
+    expect(await pressBack(tester), isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
+
+    await openDialog();
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+
     expect(find.byType(StoryListPage), findsOneWidget);
-    verify(getStoriesUsecase.execute()).called(2);
-    expect(await pressBack(tester), isFalse);
+    verifyNever(logoutUsecase.execute());
   });
 
-  testWidgets('should not return to the list when back is pressed after logout', (
-    tester,
-  ) async {
-    await pumpApp(tester, session: testSession);
+  test('should not navigate imperatively anywhere in lib', () {
+    final imperative = RegExp(
+      r'Navigator\.(of|push|pop|maybePop|canPop)|MaterialPageRoute|showDialog',
+    );
+    final offenders = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where((file) => imperative.hasMatch(file.readAsStringSync()))
+        .map((file) => file.path);
 
-    await tester.tap(find.text('Dimas'));
-    await settle(tester);
-    await pressBack(tester);
-
-    await tester.tap(find.byTooltip('Keluar'));
-    await settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
-    await settle(tester);
-
-    expect(find.byType(LoginPage), findsOneWidget);
-    expect(await pressBack(tester), isFalse);
-    expect(find.byType(StoryListPage), findsNothing);
+    expect(offenders, isEmpty);
   });
 }

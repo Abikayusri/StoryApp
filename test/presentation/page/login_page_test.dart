@@ -13,29 +13,23 @@ import '../../helpers/test_helper.mocks.dart';
 
 void main() {
   late MockLoginUsecase loginUsecase;
-  late int loginCalls;
+  late AuthProvider authProvider;
   late int registerCalls;
 
   setUp(() {
     loginUsecase = MockLoginUsecase();
-    loginCalls = 0;
     registerCalls = 0;
   });
 
   Future<void> pumpPage(WidgetTester tester) => tester.pumpWidget(
     ChangeNotifierProvider(
-      create: (_) => AuthProvider(
+      create: (_) => authProvider = AuthProvider(
         loginUsecase: loginUsecase,
         registerUsecase: MockRegisterUsecase(),
         getSessionUsecase: MockGetSessionUsecase(),
         logoutUsecase: MockLogoutUsecase(),
       ),
-      child: testApp(
-        LoginPage(
-          onLogin: () => loginCalls++,
-          onRegister: () => registerCalls++,
-        ),
-      ),
+      child: testApp(LoginPage(onRegister: () => registerCalls++)),
     ),
   );
 
@@ -64,25 +58,25 @@ void main() {
     expect(password.obscureText, isTrue);
   });
 
-  testWidgets('should call onLogin when login succeeds', (tester) async {
-    when(
-      loginUsecase.execute(email: 'user@mail.com', password: 'password123'),
-    ).thenAnswer((_) async => const Right(testSession));
+  testWidgets('should log in with the entered email and password', (
+    tester,
+  ) async {
+    when(loginUsecase.execute(email: 'user@mail.com', password: 'password123'))
+        .thenAnswer((_) async => const Right(testSession));
     await pumpPage(tester);
 
     await fillForm(tester);
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
 
-    expect(loginCalls, 1);
+    expect(authProvider.isLoggedIn, isTrue);
   });
 
   testWidgets('should show the error and stay when login fails', (
     tester,
   ) async {
-    when(
-      loginUsecase.execute(email: 'user@mail.com', password: 'password123'),
-    ).thenAnswer((_) async => const Left(ServerFailure('Invalid password')));
+    when(loginUsecase.execute(email: 'user@mail.com', password: 'password123'))
+        .thenAnswer((_) async => const Left(ServerFailure('Invalid password')));
     await pumpPage(tester);
 
     await fillForm(tester);
@@ -91,7 +85,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Invalid password'), findsOneWidget);
-    expect(loginCalls, 0);
+    expect(authProvider.isLoggedIn, isNot(isTrue));
   });
 
   testWidgets('should call onRegister when the register link is tapped', (

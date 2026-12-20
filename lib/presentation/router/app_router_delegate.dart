@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:story_app/di/injection.dart';
 import 'package:story_app/presentation/page/add_story_page.dart';
 import 'package:story_app/presentation/page/login_page.dart';
+import 'package:story_app/presentation/page/logout_dialog_page.dart';
 import 'package:story_app/presentation/page/register_page.dart';
 import 'package:story_app/presentation/page/splash_page.dart';
 import 'package:story_app/presentation/page/story_detail_page.dart';
@@ -12,7 +13,8 @@ import 'package:story_app/presentation/provider/auth_provider.dart';
 import 'package:story_app/presentation/provider/story_detail_provider.dart';
 import 'package:story_app/presentation/provider/story_list_provider.dart';
 
-class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopNavigatorRouterDelegateMixin<Object> {
+class AppRouterDelegate extends RouterDelegate<Object>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<Object> {
   final AuthProvider authProvider;
   final StoryListProvider storyListProvider;
 
@@ -30,6 +32,7 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
   bool _isRegister = false;
   String? _selectedStoryId;
   bool _isAddingStory = false;
+  bool _isConfirmingLogout = false;
 
   void _onAuthChanged() {
     // AuthProvider also notifies for isLoading; only a login state change resets the stack.
@@ -38,6 +41,7 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
     _isRegister = false;
     _selectedStoryId = null;
     _isAddingStory = false;
+    _isConfirmingLogout = false;
     notifyListeners();
   }
 
@@ -68,7 +72,6 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
     MaterialPage(
       key: const ValueKey('login'),
       child: LoginPage(
-        onLogin: () {},
         onRegister: () {
           _isRegister = true;
           notifyListeners();
@@ -97,7 +100,10 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
           _isAddingStory = true;
           notifyListeners();
         },
-        onLogout: () {},
+        onLogout: () {
+          _isConfirmingLogout = true;
+          notifyListeners();
+        },
       ),
     ),
     if (_selectedStoryId case final id?)
@@ -122,6 +128,15 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
           ),
         ),
       ),
+    if (_isConfirmingLogout)
+      LogoutDialogPage(
+        key: const ValueKey('logout'),
+        onCancel: () {
+          _isConfirmingLogout = false;
+          notifyListeners();
+        },
+        onConfirm: authProvider.signOut,
+      ),
   ];
 
   void _closeRegister() {
@@ -136,6 +151,8 @@ class AppRouterDelegate extends RouterDelegate<Object> with ChangeNotifier, PopN
       _isRegister = false;
     } else if (key == const ValueKey('add-story') && _isAddingStory) {
       _isAddingStory = false;
+    } else if (key == const ValueKey('logout') && _isConfirmingLogout) {
+      _isConfirmingLogout = false;
     } else if (key == ValueKey('story-$_selectedStoryId')) {
       _selectedStoryId = null;
     } else {
